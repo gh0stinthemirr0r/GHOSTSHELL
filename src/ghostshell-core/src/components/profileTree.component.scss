@@ -1,0 +1,279 @@
+:host {
+    position: relative;
+    display: block;
+    flex: none;
+    z-index: 5;
+    background-color: var(--theme-bg-more-2);
+    border-right: 1px solid var(--theme-secondary);
+}
+
+:host(.dock-right) {
+    border-right: none;
+    border-left: 1px solid var(--theme-secondary);
+}
+
+.sm-panel {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 6px;
+    background-color: var(--theme-bg-more-2);
+}
+
+// Auto-hide: a thin strip stays in the layout and the panel slides over the content,
+// so terminals are not resized every time it opens
+:host(.auto-hide) .sm-panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 30;
+    transform: translateX(calc(-100% + 8px));
+    transition: transform .15s ease, box-shadow .15s ease;
+}
+
+:host(.auto-hide.dock-right) .sm-panel {
+    left: auto;
+    right: 0;
+    transform: translateX(calc(100% - 8px));
+}
+
+:host(.auto-hide.expanded) .sm-panel {
+    transform: none;
+    box-shadow: 0 0 24px rgba(0, 0, 0, .55);
+}
+
+.sm-header {
+    flex: none;
+}
+
+.sm-title {
+    font-size: .72rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    opacity: .75;
+}
+
+.sm-tool {
+    padding: 0 3px;
+    color: inherit;
+    opacity: .45;
+
+    &.active,
+    &:hover {
+        opacity: 1;
+    }
+}
+
+.sm-filters select {
+    min-width: 0;
+}
+
+input {
+    border: 1px solid var(--theme-secondary);
+}
+
+.sm-tree {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 6px;
+    outline: none;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+
+    // long titles are cut with an ellipsis instead of widening the list
+    ::ng-deep .cdk-virtual-scroll-content-wrapper {
+        max-width: 100%;
+    }
+}
+
+.sm-row {
+    height: 28px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    padding-right: 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    user-select: none;
+
+    &:hover {
+        background-color: var(--theme-secondary);
+
+        .sm-actions {
+            display: flex;
+        }
+    }
+
+    &.selected {
+        background-color: color-mix(in srgb, var(--theme-primary) 28%, transparent);
+    }
+
+    &.cursor {
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--theme-primary) 70%, transparent);
+    }
+
+    &.drop-target {
+        outline: 1px dashed var(--theme-primary);
+        outline-offset: -1px;
+    }
+
+    // environment strip: production red, staging amber, development cyan
+    &[data-env]::before {
+        content: '';
+        position: absolute;
+        left: 1px;
+        top: 5px;
+        bottom: 5px;
+        width: 3px;
+        border-radius: 2px;
+    }
+
+    &[data-env=prod]::before {
+        background: #ff3b5c;
+        box-shadow: 0 0 6px #ff3b5c;
+    }
+
+    &[data-env=stage]::before {
+        background: #ffb020;
+    }
+
+    &[data-env=dev]::before {
+        background: #00e5ff;
+    }
+}
+
+.sm-heading {
+    font-size: .7rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    opacity: .65;
+}
+
+.sm-chevron {
+    flex: none;
+    width: 14px;
+    font-size: .65rem;
+    opacity: .6;
+}
+
+.sm-icon,
+profile-icon {
+    flex: none;
+    width: 15px;
+    height: 15px;
+}
+
+.sm-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    mark {
+        padding: 0;
+        color: var(--theme-primary);
+        background: transparent;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+    }
+}
+
+.sm-detail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: .78em;
+    opacity: .5;
+}
+
+.sm-count {
+    margin-left: auto;
+    font-size: .75em;
+    opacity: .45;
+}
+
+.sm-led {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+    border-radius: 50%;
+
+    &[data-status=up] {
+        background: #2bff88;
+        box-shadow: 0 0 6px #2bff88;
+    }
+
+    &[data-status=busy] {
+        background: #ffb020;
+        box-shadow: 0 0 6px #ffb020;
+        animation: sm-pulse .8s infinite alternate;
+    }
+
+    &[data-status=down] {
+        background: #ff3b5c;
+    }
+}
+
+@keyframes sm-pulse {
+    to {
+        opacity: .35;
+    }
+}
+
+// an unsaved open session keeps its save button in sight
+.sm-actions.sm-unsaved {
+    display: flex;
+    color: var(--gs-accent-1, var(--theme-primary));
+}
+
+.sm-actions {
+    display: none;
+    position: absolute;
+    right: 0;
+    height: 100%;
+    padding: 0 4px;
+    align-items: center;
+    background: var(--theme-secondary);
+
+    .sm-action {
+        display: flex;
+        align-items: center;
+        padding: 0 4px;
+        border-radius: 3px;
+
+        &:hover {
+            background: var(--theme-bg-more);
+        }
+    }
+}
+
+.sm-footer {
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding-top: 6px;
+    font-size: .8rem;
+}
+
+.grabber {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -3px;
+    width: 6px;
+    z-index: 31;
+    cursor: ew-resize;
+}
+
+:host(.dock-right) .grabber {
+    right: auto;
+    left: -3px;
+}
+
+:host(.auto-hide:not(.expanded)) .grabber {
+    display: none;
+}

@@ -1,0 +1,25 @@
+:host {
+    --accent: var(--bs-info, #44dce8);
+    --rule: color-mix(in srgb, currentColor 17%, transparent);
+    display:block; width:100%; min-width:0; flex:1 1 auto; height:100%; overflow:auto; padding:clamp(12px,2.5vw,30px);
+    overflow-wrap:anywhere;
+}
+nav { margin:12px 0 18px; border-bottom:1px solid var(--rule); padding-bottom:10px }
+input,textarea,select { max-width:56rem }
+textarea,pre,code { font-family:var(--bs-font-monospace, monospace) }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; padding:12px; margin:8px 0; background:rgba(0,0,0,.14); max-height:400px; overflow:auto }
+label { font-size:13px }
+summary { cursor:pointer; margin:6px 0 }
+.ops-card { padding:18px; margin:14px 0; border:1px solid var(--rule); border-top:2px solid var(--accent); border-radius:8px; max-width:84rem }
+.ops-card h5 { font-size:16px; letter-spacing:.02em }
+.ops-event { border-bottom:1px solid var(--rule); padding:6px 2px }
+.ops-grid,.ops-flow { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:12px }
+.ops-flow { margin:14px 0; font-family:var(--bs-font-monospace,monospace) }
+.ops-flow > * { padding:12px; border-left:2px solid var(--accent); background:color-mix(in srgb,var(--accent) 7%,transparent) }
+.ops-link { display:grid; width:100%; grid-template-columns:1fr 2fr 1fr; gap:12px; align-items:center; background:transparent; color:inherit; border:0; margin:8px 0 }
+.ops-link strong { border:1px solid var(--accent); padding:8px; border-radius:5px }
+.ops-link span { border-bottom:1px dashed currentColor }
+.ops-link:hover strong { background:color-mix(in srgb,var(--accent) 12%,transparent) }
+button:focus-visible,summary:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+td { min-width:90px; max-width:340px; overflow-wrap:anywhere }
+@media (max-width:560px) { .ops-card { padding:10px } .ops-link { grid-template-columns:1fr } }

@@ -1,0 +1,326 @@
+.toolbox-tab.d-flex.h-100
+    .toolbox-nav.p-2
+        h5.px-2.pt-1.pb-2.m-0 Network tools
+        a.toolbox-nav-item(
+            *ngFor='let s of sections',
+            [class.active]='section === s.id',
+            (click)='selectSection(s.id)'
+        )
+            i.fa-fw.me-2([class]='s.icon')
+            span {{s.name}}
+
+    .toolbox-body.p-3.flex-grow-1
+        .alert.alert-warning(*ngIf='!enabled') The network toolkit is turned off by policy or in Settings → Toolbox.
+
+        ng-container(*ngIf='enabled')
+            // ----------------------------------------------------------- this host
+            div(*ngIf='section === "host"')
+                .d-flex.align-items-baseline.flex-wrap.gap-2.mb-3
+                    h4.m-0.me-2.font-monospace {{host.hostname}}
+                    span.text-muted(*ngIf='host.primaryAdapter') {{host.primaryAdapter.name}}
+                        span(*ngIf='host.primaryAddress')  · {{host.primaryAddress}}
+                    button.btn.btn-sm.btn-secondary.ms-auto((click)='host.refresh()')
+                        i.fas.fa-sync-alt.me-1
+                        | Refresh
+                .alert.alert-warning.small(*ngIf='host.adapterError') {{host.adapterError}}
+                .row.g-3.mb-3
+                    .col-xl-6
+                        .host-card
+                            h6 Addresses
+                            table.table.table-sm.m-0
+                                tbody
+                                    tr(*ngFor='let a of host.adapters', [class.host-primary]='a === host.primaryAdapter')
+                                        td
+                                            div {{a.name}}
+                                            .small.text-muted(*ngIf='a.speedMbps') {{a.speedMbps}} Mb/s
+                                        td.font-monospace
+                                            div(*ngFor='let ip of a.ipv4') {{ip.address}}
+                                                span.text-muted(*ngIf='ip.prefix !== null') /{{ip.prefix}}
+                                            .small.text-muted(*ngFor='let ip of a.ipv6') {{ip}}
+                                        td.font-monospace.small.text-muted {{a.mac}}
+                    .col-xl-6
+                        .host-card
+                            h6 Routing and DNS
+                            table.table.table-sm.m-0
+                                tbody
+                                    tr
+                                        td.text-muted Default gateway
+                                        td.font-monospace {{host.primaryAdapter?.gateways?.join(', ') || '—'}}
+                                    tr
+                                        td.text-muted DNS servers
+                                        td.font-monospace {{host.primaryAdapter?.dnsServers?.join(', ') || '—'}}
+                                    tr
+                                        td.text-muted Resolvers in use
+                                        td.font-monospace {{host.resolvers.join(', ') || '—'}}
+                                    tr
+                                        td.text-muted DNS suffix
+                                        td.font-monospace {{host.primaryAdapter?.dnsSuffix || '—'}}
+                                    tr
+                                        td.text-muted Search list
+                                        td.font-monospace {{host.searchDomains.join(', ') || '—'}}
+                                    tr
+                                        td.text-muted DHCP
+                                        td.font-monospace {{host.primaryAdapter?.dhcp ? 'yes, from ' + (host.primaryAdapter?.dhcpServer || 'unknown') : 'no (static)'}}
+                .d-flex.align-items-center.mb-2
+                    h6.m-0 Connection stability
+                    span.small.text-muted.ms-2 one probe a second to each target; targets in Settings → Toolbox
+                    button.btn.btn-sm.btn-secondary.ms-auto((click)='host.resetMonitors()') Reset
+                .host-card.host-monitor.host-aggregate.mb-3(*ngIf='aggregated as a', [attr.data-quality]='a.quality')
+                    .d-flex.align-items-center.mb-2
+                        i.host-dot
+                        span.fw-bold.ms-2 All targets
+                        span.small.text-muted.ms-auto(*ngIf='a.summary.total') {{a.summary.avg === null ? '—' : (a.summary.avg | number:'1.1-1') + ' ms'}} average · {{a.summary.loss | number:'1.1-1'}} % lost in the last minute
+                        span.small.text-muted.ms-auto(*ngIf='!a.summary.total') waiting for replies…
+                    svg.gs-qgraph.host-qgraph(viewBox='0 0 600 60', preserveAspectRatio='none')
+                        rect.bg(width='600', height='60')
+                        path.good([attr.d]='a.graph.good || null')
+                        path.warn([attr.d]='a.graph.warn || null')
+                        path.bad([attr.d]='a.graph.bad || null')
+                    .small.text-muted.gs-host-legend
+                        span
+                            i.good
+                            | good
+                        span
+                            i.warn
+                            | slow or some lost
+                        span
+                            i.bad
+                            | no replies
+                        span · last 5 minutes · scale 0–{{a.graph.max}} ms
+                .row.g-3
+                    .col-xl-6(*ngFor='let m of host.monitors')
+                        .host-card.host-monitor([attr.data-quality]='quality(m)')
+                            .d-flex.align-items-center.mb-2
+                                i.host-dot
+                                span.font-monospace.fw-bold.ms-2 {{m.target}}
+                                span.small.text-muted.ms-2(*ngIf='m.error') {{m.error}}
+                                span.small.text-muted.ms-auto(*ngIf='m.samples.length') stable for {{duration(hostStats(m, 900).stableFor)}}
+                            svg.host-spark(viewBox='0 0 600 60', preserveAspectRatio='none')
+                                polyline([attr.points]='bigSpark(m).line')
+                                line.lost(*ngFor='let x of bigSpark(m).lost', [attr.x1]='x', [attr.x2]='x', y1='54', y2='60')
+                            .small.text-muted.mb-2 {{m.samples.length >= 300 ? 'last 5 minutes' : 'since the monitor started'}} · scale 0–{{bigSpark(m).max | number:'1.0-0'}} ms
+                            table.table.table-sm.m-0.host-stats
+                                tbody
+                                    tr
+                                        td.text-muted Last
+                                        td.font-monospace {{hostStats(m).last === null ? (m.samples.length ? 'lost' : '—') : (hostStats(m).last | number:'1.0-1') + ' ms'}}
+                                        td.text-muted Jitter (1 min)
+                                        td.font-monospace {{hostStats(m).jitter === null ? '—' : (hostStats(m).jitter | number:'1.1-1') + ' ms'}}
+                                    tr
+                                        td.text-muted Avg (1 min)
+                                        td.font-monospace {{hostStats(m).avg === null ? '—' : (hostStats(m).avg | number:'1.1-1') + ' ms'}}
+                                        td.text-muted Loss (1 min)
+                                        td.font-monospace {{hostStats(m).loss | number:'1.1-1'}} %
+                                    tr
+                                        td.text-muted Min / max
+                                        td.font-monospace {{hostStats(m).min === null ? '—' : (hostStats(m).min | number:'1.0-1') + ' / ' + (hostStats(m).max | number:'1.0-1') + ' ms'}}
+                                        td.text-muted Since start
+                                        td.font-monospace {{m.lost}} of {{m.sent}} lost
+                            .small.mt-2(*ngIf='outagesOf(m).length')
+                                .text-muted Outages (3+ lost in a row)
+                                div.font-monospace(*ngFor='let o of outagesOf(m)')
+                                    | {{time(o.start)}} · {{o.lost}} lost{{o.end === null ? ' · ongoing' : ''}}
+                .text-muted.small.mt-3(*ngIf='!host.monitors.length') The ping monitor is off (Settings → Toolbox).
+
+            // --------------------------------------------------------------- ping
+            div(*ngIf='section === "ping"')
+                .d-flex.mb-3
+                    input.form-control.me-2([(ngModel)]='pingInput', placeholder='Hosts or addresses, comma-separated (up to 8)', (keyup.enter)='startPings()')
+                    button.btn.btn-primary.me-2((click)='startPings()', [disabled]='!pingInput.trim()') Start
+                    button.btn.btn-secondary((click)='stopPings()', [disabled]='!pinging') Stop
+                table.table.table-sm.align-middle(*ngIf='pings.length')
+                    thead
+                        tr
+                            th Target
+                            th Last
+                            th Min
+                            th Avg
+                            th Max
+                            th Loss
+                            th Last 2 minutes
+                    tbody
+                        tr(*ngFor='let row of pings')
+                            td.font-monospace {{row.target}}
+                                .small.text-danger(*ngIf='row.error') {{row.error}}
+                                details(*ngIf='row.raw')
+                                    summary Recent command output
+                                    pre {{row.raw}}
+                            td {{stats(row).last}}
+                            td {{stats(row).min}}
+                            td {{stats(row).avg}}
+                            td {{stats(row).max}}
+                            td {{stats(row).loss}}
+                            td
+                                svg.sparkline(width='240', height='36')
+                                    polyline([attr.points]='sparkline(row)')
+                                    line.lost(*ngFor='let x of lostMarks(row)', [attr.x1]='x', [attr.x2]='x', y1='26', y2='36')
+
+            // --------------------------------------------------------- traceroute
+            div(*ngIf='section === "trace"')
+                .d-flex.mb-3
+                    input.form-control.me-2([(ngModel)]='traceTarget', placeholder='Host or address', (keyup.enter)='startTrace()')
+                    button.btn.btn-primary.me-2((click)='startTrace()', [disabled]='!traceTarget.trim() || !!traceRunning') Trace
+                    button.btn.btn-secondary((click)='stopTrace()', [disabled]='!traceRunning') Stop
+                .text-danger.mb-2(*ngIf='traceError') {{traceError}}
+                details.mb-2(*ngIf='traceRaw')
+                    summary Traceroute command output
+                    pre {{traceRaw}}
+                .text-muted.small.mb-2(*ngIf='traceRunning') Tracing… each hop takes up to three seconds.
+                table.table.table-sm.align-middle(*ngIf='hops.length')
+                    thead
+                        tr
+                            th Hop
+                            th Round trips
+                            th Address
+                    tbody
+                        tr(*ngFor='let h of hops')
+                            td {{h.hop}}
+                            td
+                                span.rtt.me-2(*ngFor='let r of h.rtts', [attr.data-heat]='heat(r)') {{r === null ? '*' : r + ' ms'}}
+                            td.font-monospace {{h.address || 'no reply'}}
+
+            // ---------------------------------------------------------------- dns
+            div(*ngIf='section === "dns"')
+                .d-flex.mb-3
+                    input.form-control.me-2([(ngModel)]='dnsName', placeholder='Name or address', (keyup.enter)='lookup()')
+                    select.form-select.me-2(style='max-width: 8em', [(ngModel)]='dnsType')
+                        option(*ngFor='let t of ["A", "AAAA", "CNAME", "MX", "TXT", "SRV", "NS", "SOA", "PTR"]', [value]='t') {{t}}
+                    input.form-control.me-2(style='max-width: 12em', [(ngModel)]='dnsServer', placeholder='Server (optional)')
+                    button.btn.btn-primary((click)='lookup()', [disabled]='!dnsName.trim()') Look up
+                .text-danger(*ngIf='dnsError') {{dnsError}}
+                ul.list-group(*ngIf='dnsResult')
+                    li.list-group-item.font-monospace(*ngFor='let r of dnsResult') {{r}}
+                    li.list-group-item.text-muted(*ngIf='!dnsResult.length') No records
+
+            // ---------------------------------------------------------------- tls
+            div(*ngIf='section === "tls"')
+                .d-flex.mb-3
+                    input.form-control.me-2([(ngModel)]='tlsHost', placeholder='Host', (keyup.enter)='inspect()')
+                    input.form-control.me-2(style='max-width: 7em', type='number', [(ngModel)]='tlsPort')
+                    button.btn.btn-primary((click)='inspect()', [disabled]='!tlsHost.trim() || tlsBusy') Inspect
+                .text-danger(*ngIf='tlsError') {{tlsError}}
+                div(*ngIf='tlsReport')
+                    .row.g-2.small.mb-3
+                        .col-sm-3.text-muted Protocol
+                        .col-sm-9 {{tlsReport.protocol}}
+                        .col-sm-3.text-muted Cipher
+                        .col-sm-9 {{tlsReport.cipher}}
+                        .col-sm-3.text-muted Key exchange
+                        .col-sm-9
+                            span {{tlsReport.keyExchange || 'not reported'}}
+                            span.badge.bg-success.ms-2(*ngIf='tlsReport.keyExchange && tlsReport.keyExchange.includes("MLKEM")') post-quantum
+                        .col-sm-3.text-muted Trusted
+                        .col-sm-9
+                            span.badge.bg-success(*ngIf='tlsReport.trusted') yes
+                            span.badge.bg-danger(*ngIf='!tlsReport.trusted') {{tlsReport.trustError || 'no'}}
+                    table.table.table-sm
+                        thead
+                            tr
+                                th Certificate
+                                th Issuer
+                                th Expires
+                                th Names
+                        tbody
+                            tr(*ngFor='let c of tlsReport.chain')
+                                td {{c.subject}}
+                                    .small.text-muted.font-monospace.text-break {{c.fingerprint256}}
+                                td {{c.issuer}}
+                                td
+                                    span([class.text-danger]='c.daysLeft < 14', [class.text-warning]='c.daysLeft >= 14 && c.daysLeft < 45') {{c.validTo}} ({{c.daysLeft}} days)
+                                td.small.text-break {{c.altNames}}
+
+            // ---------------------------------------------------------- port check
+            div(*ngIf='section === "port"')
+                .d-flex.mb-3
+                    input.form-control.me-2([(ngModel)]='checkHost', placeholder='Host', (keyup.enter)='checkPort()')
+                    input.form-control.me-2(style='max-width: 7em', type='number', [(ngModel)]='checkPortNumber')
+                    button.btn.btn-primary((click)='checkPort()', [disabled]='!checkHost.trim()') Check
+                .font-monospace(*ngIf='checkResult') {{checkResult}}
+
+            // ------------------------------------------------------------- scanner
+            div(*ngIf='section === "scan"')
+                .row.g-2.mb-2
+                    .col-md-5
+                        label.small.text-muted Targets
+                        input.form-control([(ngModel)]='scanTargets', placeholder='192.168.1.0/24, 10.0.0.5-40, host.lan')
+                    .col-md-3
+                        label.small.text-muted Ports
+                        input.form-control([(ngModel)]='scanPorts', placeholder='remote, common, web or 22,80,8000-8100', list='port-templates')
+                        datalist#port-templates
+                            option(*ngFor='let t of portTemplates', [value]='t.id') {{t.name}}
+                    .col-md-2
+                        label.small.text-muted Parallel
+                        input.form-control(type='number', min='1', max='256', [(ngModel)]='scanConcurrency')
+                    .col-md-2
+                        label.small.text-muted Connections/s
+                        input.form-control(type='number', min='1', max='1000', [(ngModel)]='scanRate')
+                .d-flex.align-items-center.mb-3
+                    button.btn.btn-primary.me-2((click)='startScan()', [disabled]='!!scanner') Scan
+                    button.btn.btn-secondary.me-2((click)='stopScan()', [disabled]='!scanner') Stop
+                    button.btn.btn-secondary.me-3((click)='exportScan()', [disabled]='!scanResults.length') Export CSV
+                    .flex-grow-1(*ngIf='scanTotal')
+                        .progress(style='height: 6px')
+                            .progress-bar([style.width.%]='scanProgress / scanTotal * 100')
+                        .small.text-muted {{scanProgress}} / {{scanTotal}} probes · {{scanResults.length}} hosts with open ports
+                .text-danger.mb-2(*ngIf='scanError') {{scanError}}
+                table.table.table-sm.align-middle(*ngIf='scanResults.length')
+                    thead
+                        tr
+                            th Host
+                            th Open ports
+                    tbody
+                        tr(*ngFor='let h of scanResults')
+                            td.font-monospace {{h.host}}
+                                .small.text-muted(*ngIf='h.host !== h.address') {{h.address}}
+                            td
+                                .d-flex.align-items-center.flex-wrap.gap-1
+                                    span.port-chip(*ngFor='let p of h.open', [title]='p.banner || p.service')
+                                        span {{p.port}}
+                                        span.text-muted.ms-1(*ngIf='p.service') {{p.service}}
+                                        a.ms-1(*ngIf='sessionTypeFor(p.port)', (click)='createProfile(h, p.port)', title='Save as a session profile')
+                                            i.fas.fa-plus-circle
+
+            // --------------------------------------------------------- connections
+            div(*ngIf='section === "connections"')
+                .d-flex.mb-3
+                    input.form-control.me-2([(ngModel)]='connectionFilter', placeholder='Filter (address, state, process)')
+                    button.btn.btn-secondary((click)='loadConnections()')
+                        i.fas.fa-sync-alt.me-1
+                        span Refresh
+                .text-danger(*ngIf='connectionsError') {{connectionsError}}
+                small.d-block(*ngIf='socketOwnership') {{socketOwnership}}
+                details.mb-2(*ngIf='connectionsRaw')
+                    summary Connection table output (first 64 KiB)
+                    pre {{connectionsRaw}}
+                table.table.table-sm.small(*ngIf='connections.length')
+                    thead
+                        tr
+                            th Proto
+                            th Local
+                            th Remote
+                            th State
+                            th PID
+                            th Process
+                    tbody
+                        tr(*ngFor='let c of filteredConnections')
+                            td {{c.protocol}}
+                            td.font-monospace {{c.local}}
+                            td.font-monospace {{c.remote}}
+                            td {{c.state}}
+                            td {{c.pid}}
+                            td {{c.process}}
+
+            // --------------------------------------------------------- wake-on-lan
+            div(*ngIf='section === "wol"')
+                .row.g-2.mb-3
+                    .col-md-5
+                        label.small.text-muted MAC address
+                        input.form-control([(ngModel)]='wolMac', placeholder='aa:bb:cc:dd:ee:ff')
+                    .col-md-4
+                        label.small.text-muted Broadcast address
+                        input.form-control([(ngModel)]='wolBroadcast')
+                    .col-md-3
+                        label.small.text-muted Port
+                        input.form-control(type='number', [(ngModel)]='wolPort')
+                button.btn.btn-primary((click)='wake()', [disabled]='!wolMac.trim()') Send magic packet
+                .mt-2(*ngIf='wolResult') {{wolResult}}

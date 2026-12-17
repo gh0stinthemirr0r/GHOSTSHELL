@@ -1,0 +1,29 @@
+{
+  "name": "ghostshell-web",
+  "version": "0.4.0-preview.2",
+  "description": "Web-specific bindings",
+  "keywords": [
+    "ghostshell-builtin-plugin"
+  ],
+  "main": "dist/index.js",
+  "typings": "typings/index.d.ts",
+  "scripts": {
+    "build": "webpack --progress --color",
+    "watch": "webpack --progress --color --watch"
+  },
+  "files": [
+    "dist",
+    "typings"
+  ],
+  "author": "GhostShell Developers",
+  "license": "MIT",
+  "peerDependencies": {
+    "@angular/core": "^15"
+  },
+  "devDependencies": {
+    "@vaadin/vaadin-context-menu": "^5",
+    "bootstrap": "^4",
+    "bowser": "^2",
+    "copy-text-to-clipboard": "^3"
+  }
+}

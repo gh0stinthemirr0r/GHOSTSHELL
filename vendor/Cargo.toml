@@ -1,0 +1,17 @@
+# GHOSTSHELL's SSH stack: the native binding the app loads (russh-napi), the russh and
+# ssh-key forks it is built on, and a test server used to check them against OpenSSH.
+# See README.md for what each fork changes and how to rebuild and re-run the checks.
+
+[workspace]
+resolver = "2"
+members = ["russh", "ssh-key", "russh-napi", "pq-testserver"]
+
+# Every crate that asks for ssh-key gets the fork, so the post-quantum key types are
+# understood everywhere a key is parsed.
+[patch.crates-io]
+ssh-key = { path = "ssh-key" }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+panic = "abort"

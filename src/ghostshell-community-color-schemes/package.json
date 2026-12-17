@@ -1,0 +1,24 @@
+{
+  "name": "ghostshell-community-color-schemes",
+  "version": "0.4.0-preview.2",
+  "description": "Community color schemes for GhostShell",
+  "keywords": [
+    "ghostshell-builtin-plugin"
+  ],
+  "main": "dist/index.js",
+  "typings": "typings/index.d.ts",
+  "scripts": {
+    "build": "webpack --progress --color",
+    "watch": "webpack --progress --color --watch"
+  },
+  "files": [
+    "dist"
+  ],
+  "author": "GhostShell Developers",
+  "license": "MIT",
+  "peerDependencies": {
+    "@angular/core": "^15",
+    "ghostshell-core": "*",
+    "ghostshell-terminal": "*"
+  }
+}

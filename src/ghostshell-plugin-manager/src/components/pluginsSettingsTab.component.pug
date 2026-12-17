@@ -1,0 +1,136 @@
+h4 Desktop compatibility
+.alert.alert-info(*ngIf='pluginManager.report.restriction')
+    strong Bundled modules only
+    .mt-1 {{ pluginManager.report.restriction }}
+    .mt-1 Unreviewed packages and inherited module directories are ignored. For local output viewers use signed session extensions.
+.alert.alert-warning(*ngIf='!pluginManager.report.restriction')
+    strong Reviewed compatibility mode · full desktop access
+    .mt-1 Administrator catalog {{ pluginManager.report.revision }} · valid until {{ pluginManager.report.expires }}
+    .mt-1 A signed desktop module shares application privileges. Use a dedicated standalone workspace. Restart in bundled mode before connecting to production or enabling a vault.
+    button.btn.btn-secondary.mt-2(*ngIf='pluginManager.report.rollback', [disabled]='pluginManager.pending', (click)='rollback()') Restore previous selection
+.alert.alert-info(*ngIf='pluginManager.pending') Change staged. Restart to apply and review the active selection.
+.d-flex.mb-3
+    h3(translate) Plugins
+    button.btn.btn-secondary.btn-sm.ms-auto((click)='openPluginsFolder()')
+        i.fas.fa-folder
+        span(translate) Plugins folder
+
+.alert.alert-danger(*ngIf='errorMessage')
+    strong(
+        translate='Error in {plugin}:',
+        [translateParams]='{plugin: erroredPlugin}'
+    )
+    pre {{errorMessage}}
+
+ul.nav-tabs.mb-2(ngbNav, #nav='ngbNav')
+    li(ngbNavItem, *ngIf='!pluginManager.report.restriction')
+        a(ngbNavLink, translate) Reviewed catalog
+        ng-template(ngbNavContent)
+            .input-group.mb-3.mt-3
+                .input-group-text
+                    i.fas.fa-fw.fa-circle-notch.fa-spin(*ngIf='!availablePluginsReady')
+                    i.fas.fa-fw.fa-search(*ngIf='availablePluginsReady')
+                input.form-control(
+                    type='text',
+                    [(ngModel)]='availableFilter',
+                    (ngModelChange)='searchAvailable(availableFilter)',
+                    [placeholder]='"Search plugins"|translate'
+                )
+
+            ngb-accordion.mb-4(*ngIf='availablePlugins$', [closeOthers]='true')
+                ng-container(*ngFor='let plugin of (availablePlugins$|async)')
+                    ngb-panel(*ngIf='!isAlreadyInstalled(plugin)')
+                        ng-template(ngbPanelTitle)
+                            .text-left
+                                strong.d-block {{plugin.name}}
+                                small.d-block.text-muted {{plugin.description}}
+                        ng-template(ngbPanelContent)
+                            .d-flex.flex-column.flex-md-row.gap-3.align-items-start
+                                button.btn.btn-primary.btn-block.justify-content-center(
+                                    (click)='installPlugin(plugin)',
+                                    [disabled]='pluginManager.pending || busy.has(plugin.name)'
+                                )
+                                    i.fas.fa-fw.fa-cloud-download(*ngIf='busy.get(plugin.name) != BusyState.Installing')
+                                    i.fas.fa-fw.fa-circle-notch.fa-spin(*ngIf='busy.get(plugin.name) == BusyState.Installing')
+                                    span.ms-2(translate) Review and enable
+
+                                .ms-auto
+                                div
+                                    ng-container(*ngTemplateOutlet='pluginInfo; context: { plugin }')
+
+    li(ngbNavItem)
+        a(ngbNavLink, translate) Installed
+        ng-template(ngbNavContent)
+            .input-group.mb-3.mt-3
+                .input-group-text
+                    i.fas.fa-fw.fa-search
+                input.form-control(
+                    type='text',
+                    [(ngModel)]='installedFilter',
+                    (ngModelChange)='searchInstalled(installedFilter)',
+                    [placeholder]='"Search plugins"|translate'
+                )
+
+            ngb-accordion.mb-4([closeOthers]='true')
+                ng-container(*ngFor='let plugin of installedPlugins$')
+                    ngb-panel
+                        ng-template(ngbPanelTitle)
+                            .text-left.me-auto
+                                div
+                                    strong {{plugin.name}}
+                                    small.text-muted.ms-2(*ngIf='plugin.isBuiltin', translate) Built-in
+                                    small.text-warning.ms-2(*ngIf='!isPluginEnabled(plugin)', translate) Disabled
+                                small.d-block.text-muted {{plugin.description}}
+
+                            button.btn.btn-primary.ms-2(
+                                *ngIf='knownUpgrades[plugin.name]',
+                                (click)='upgradePlugin(plugin)',
+                                [disabled]='pluginManager.pending || busy.has(plugin.name)'
+                            )
+                                i.fas.fa-fw.fa-arrow-up(*ngIf='busy.get(plugin.name) != BusyState.Installing')
+                                i.fas.fa-fw.fa-circle-notch.fa-spin(*ngIf='busy.get(plugin.name) == BusyState.Installing')
+                                span(
+                                    translate='Upgrade to {version}',
+                                    [translateParams]='{version: knownUpgrades[plugin.name]?.version}'
+                                )
+
+                        ng-template(ngbPanelContent)
+                            .d-flex.flex-column.flex-md-row.gap-3.align-items-start
+                                button.btn.btn-warning.btn-block.justify-content-center(
+                                    (click)='togglePlugin(plugin)',
+                                    *ngIf='isPluginEnabled(plugin)',
+                                    [disabled]='!canDisablePlugin(plugin)',
+                                    translate
+                                ) Disable
+
+                                button.btn.btn-success.btn-block.justify-content-center(
+                                    (click)='togglePlugin(plugin)',
+                                    *ngIf='canDisablePlugin(plugin) && !isPluginEnabled(plugin)',
+                                    translate
+                                ) Enable
+
+                                button.btn.btn-danger.btn-block.justify-content-center(
+                                    (click)='uninstallPlugin(plugin)',
+                                    *ngIf='!plugin.isBuiltin',
+                                    [disabled]='pluginManager.pending || busy.has(plugin.name)'
+                                )
+                                    i.fas.fa-fw.fa-trash(*ngIf='busy.get(plugin.name) != BusyState.Uninstalling')
+                                    i.fas.fa-fw.fa-circle-notch.fa-spin(*ngIf='busy.get(plugin.name) == BusyState.Uninstalling')
+                                    span(translate) Deactivate
+
+                                .ms-auto
+                                div
+                                    ng-container(*ngTemplateOutlet='pluginInfo; context: { plugin }')
+
+ng-template(#pluginInfo, let-plugin='plugin')
+    .d-flex.align-items-center.gap-3
+        strong(translate) Version
+        span {{plugin.version}}
+    .d-flex.align-items-center.gap-3
+        strong(translate) Author
+        span {{plugin.author}}
+    .small.text-break(*ngIf='!plugin.isBuiltin')
+        div {{plugin.info?.capabilities?.join(', ')}}
+        div SHA-256 {{plugin.info?.sha256}}
+
+.mb-4([ngbNavOutlet]='nav')

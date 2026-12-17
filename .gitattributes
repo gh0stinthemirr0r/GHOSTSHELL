@@ -1,0 +1,13 @@
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.icns binary
+*.webp binary
+*.gif binary
+*.jpg binary
+*.woff* binary
+*.ttf binary
+*.der binary
+*.ppk -text
+vendor/ssh-key/tests/examples/** -text
+vendor/russh/tests/** -text

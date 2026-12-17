@@ -1,0 +1,96 @@
+h3 Toolbox
+
+.text-muted.mb-3 Network tools, lab servers, the remote monitoring HUD and container sessions.
+
+h3.mt-3 Host & network
+.form-line
+    .header
+        .title Host and network overview
+        .description Hostname, addresses, gateway and DNS, with continuous ping monitors for connection stability
+    toggle([(ngModel)]='t.host.enabled', (ngModelChange)='save()')
+.form-line(*ngIf='t.host.enabled')
+    .header
+        .title Status bar
+        .description Along the bottom of the window; click it for the details in Network tools
+    toggle([(ngModel)]='t.host.statusBar', (ngModelChange)='save()')
+.form-line(*ngIf='t.host.enabled')
+    .header
+        .title Ping monitor
+        .description One probe a second to each target, kept for 15 minutes
+    toggle([(ngModel)]='t.host.pingMonitor', (ngModelChange)='save()')
+.form-line(*ngIf='t.host.enabled && t.host.pingMonitor')
+    .header
+        .title Targets
+        .description Up to four addresses or names, separated by commas
+    input.form-control.font-monospace(style='max-width: 18em', [ngModel]='targets', (change)='setTargets($any($event.target).value)')
+
+h3.mt-3 Remote monitoring HUD
+.form-line
+    .header
+        .title Show the HUD under SSH terminals
+        .description CPU, memory, disk, network and uptime of the remote host, read over a separate SSH channel; nothing is installed there
+    toggle([(ngModel)]='t.hud.enabled', (ngModelChange)='save()')
+.form-line(*ngIf='t.hud.enabled')
+    .header
+        .title Refresh every
+        .description Seconds (2–60); slows down by itself when the server refuses extra channels
+    input.form-control(type='number', min='2', max='60', style='max-width: 7em', [(ngModel)]='t.hud.intervalSeconds', (ngModelChange)='save()')
+.form-line(*ngIf='t.hud.enabled')
+    .header
+        .title Pause for hidden tabs
+    toggle([(ngModel)]='t.hud.pauseWhenHidden', (ngModelChange)='save()')
+.form-line(*ngIf='t.hud.enabled')
+    .header
+        .title Warning and critical levels
+        .description Percent used, for CPU, memory and disk
+    .d-flex.gap-3.flex-wrap
+        .d-flex.align-items-center.gap-1(*ngFor='let m of metrics')
+            span.small.text-muted.me-1 {{m.name}}
+            input.form-control.form-control-sm(type='number', min='1', max='100', style='width: 4.5em', [(ngModel)]='t.hud.thresholds[m.id].warn', (ngModelChange)='save()', title='Warning')
+            input.form-control.form-control-sm(type='number', min='1', max='100', style='width: 4.5em', [(ngModel)]='t.hud.thresholds[m.id].crit', (ngModelChange)='save()', title='Critical')
+
+h3.mt-4 Container sessions
+.text-muted.small.mb-2 Running containers appear as profiles with a shell and a logs session. Listing runs the command-line tools with their own credentials; GHOSTSHELL stores nothing.
+.form-line
+    .header
+        .title Docker
+        .description docker ps on the current Docker context
+    toggle([(ngModel)]='t.containers.docker', (ngModelChange)='save()')
+.form-line
+    .header
+        .title Podman
+    toggle([(ngModel)]='t.containers.podman', (ngModelChange)='save()')
+.form-line
+    .header
+        .title Kubernetes pods
+        .description Lists pods in every namespace of the current kubectl context each time profiles are listed (at most every 15 seconds). Off by default, since that context may be a shared or production cluster.
+    toggle([(ngModel)]='t.containers.kubernetes', (ngModelChange)='save()')
+
+h3.mt-4 Network tools
+.form-line
+    .header
+        .title Network tools
+        .description Ping, traceroute, DNS, TLS, port check, scanner, connections and Wake-on-LAN
+    toggle([(ngModel)]='t.netTools.enabled', (ngModelChange)='save()')
+.form-line(*ngIf='t.netTools.enabled')
+    .header
+        .title Scanner: parallel connections
+        .description At most 256
+    input.form-control(type='number', min='1', max='256', style='max-width: 7em', [(ngModel)]='t.netTools.scanner.maxConcurrency', (ngModelChange)='save()')
+.form-line(*ngIf='t.netTools.enabled')
+    .header
+        .title Scanner: connections per second
+        .description At most 1000
+    input.form-control(type='number', min='1', max='1000', style='max-width: 7em', [(ngModel)]='t.netTools.scanner.rateLimitPerSec', (ngModelChange)='save()')
+.form-line(*ngIf='t.netTools.enabled')
+    .header
+        .title Ask before scanning public addresses
+        .description Scans outside private and local ranges need a second confirmation
+    toggle([(ngModel)]='t.netTools.scanner.requireConsentOutsidePrivate', (ngModelChange)='save()')
+
+h3.mt-4 Lab servers
+.form-line
+    .header
+        .title HTTP and TFTP servers
+        .description Started by hand from Servers…, bound to this computer unless you pick an interface, and stopped after a while
+    toggle([(ngModel)]='t.servers.enabled', (ngModelChange)='save()')

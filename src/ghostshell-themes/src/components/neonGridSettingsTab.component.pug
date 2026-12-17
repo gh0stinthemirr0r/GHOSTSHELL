@@ -1,0 +1,82 @@
+h3.gs-section-title NEON GRID
+
+.text-muted.mb-3 Theme packs restyle the whole app: interface chrome, terminal palette and (with GhostFX) effects. Every pack races neon lights around the window edge in its own colors. Editor classics, business, standard and high-contrast packs are calm: no glow in the chrome, and no terminal effects at Subtle (choose Full for them).
+
+.gs-pack-filters
+    button.gs-pack-filter(
+        *ngFor='let c of categories',
+        [class.active]='category === c.id',
+        (click)='category = c.id'
+    ) {{c.name}}
+        span.gs-pack-count {{countIn(c.id)}}
+    input.form-control.gs-pack-search(type='search', placeholder='Search packs', [(ngModel)]='search')
+
+.gs-pack-grid
+    button.gs-pack-card(
+        *ngFor='let pack of visiblePacks',
+        [class.active]='pack.id === packs.activePack.id',
+        (click)='packs.selectPack(pack.id)',
+        [style.background]='previewBackground(pack)'
+    )
+        .gs-pack-bar([style.background]='gradientOf(pack)')
+        .gs-pack-name([style.color]='pack.dark.foreground') {{pack.name}}
+        .gs-pack-aesthetic([style.color]='pack.accents[0]') {{aestheticNames[pack.aesthetic]}}
+        .gs-pack-prompt
+            span([style.color]='pack.accents[1]') ╭─
+            span([style.color]='pack.accents[0]') ~/ghostshell
+            br
+            span([style.color]='pack.accents[1]') ╰─
+            span([style.color]='pack.accents[2]') ❯
+            span([style.color]='pack.dark.foreground') jack-in
+        .gs-pack-swatches
+            span(*ngFor='let c of previewSwatches(pack)', [style.background]='c')
+        .gs-pack-tagline([style.color]='pack.dark.foreground') {{pack.tagline}}
+        .gs-pack-credit(*ngIf='pack.credit', [style.color]='pack.dark.foreground') {{pack.credit}}
+.text-muted.small.mt-2(*ngIf='!visiblePacks.length') No pack matches.
+
+h3.mt-4 Intensity
+.form-line
+    .header
+        .title Effect intensity
+        .description Focus removes all motion; Overdrive enables every effect.
+    .btn-group(role='group')
+        ng-container(*ngFor='let i of intensities')
+            input.btn-check(
+                type='radio',
+                name='gsIntensity',
+                [id]='"gsIntensity" + i.id',
+                [value]='i.id',
+                [(ngModel)]='config.store.appearance.themeIntensity',
+                (ngModelChange)='save()'
+            )
+            label.btn.btn-secondary([for]='"gsIntensity" + i.id') {{i.name}}
+
+h3.mt-4 Chrome
+.form-line
+    .header
+        .title Tab shape
+        .description "pack" follows the active theme pack
+    select.form-control(
+        [(ngModel)]='config.store.appearance.tabStyle',
+        (ngModelChange)='save()'
+    )
+        option(*ngFor='let s of tabStyles', [ngValue]='s') {{s}}
+
+.form-line
+    .header
+        .title Window frame
+        .description "race" sends glowing lights around the window edge in the pack's colors. Animations pause when the window is not focused.
+    select.form-control(
+        [(ngModel)]='config.store.appearance.frameStyle',
+        (ngModelChange)='save()'
+    )
+        option(*ngFor='let s of frameStyles', [ngValue]='s') {{s}}
+
+.form-line
+    .header
+        .title Animations
+        .description Master switch (also respects the operating system's reduced-motion setting)
+    toggle(
+        [(ngModel)]='config.store.accessibility.animations',
+        (ngModelChange)='save()'
+    )

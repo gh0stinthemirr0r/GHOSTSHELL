@@ -1,0 +1,194 @@
+.text-center(*ngIf='!vault.isEnabled()')
+    i.fas.fa-key.fa-3x.m-3
+    h3.m-3 GhostVault is not configured
+    .m-3 GhostVault is the always-encrypted store for SSH passwords, key passphrases, files and (optionally) the whole configuration: Argon2id + AES-256-GCM, with post-quantum (ML-KEM-1024, ML-DSA-87) recovery, escrow and sharing.
+    button.btn.btn-primary.m-2((click)='enableVault()', [disabled]='busy', translate) Set master passphrase
+    button.btn.btn-secondary.m-2((click)='restoreArchive()', [disabled]='busy') Restore encrypted vault archive…
+
+div(*ngIf='vault.isEnabled()')
+    .card.card-body.mb-3(*ngIf='pendingShare as pending')
+        h4 Share selected secrets
+        .small Recipient fingerprint
+        .font-monospace.text-break {{pending.preview.recipient}}
+        label.mb-2
+            input.me-2(type='checkbox', [(ngModel)]='pending.recipientConfirmed', [disabled]='busy')
+            | I verified the recipient fingerprint through a trusted channel.
+        p.mb-2 Choose entries by their position in the vault. Secret values stay hidden.
+        label(*ngFor='let entry of pending.preview.entries')
+            input.me-2(type='checkbox', [disabled]='busy', [checked]='pending.selected.has(entry.index)', (change)='$event.target.checked ? pending.selected.add(entry.index) : pending.selected.delete(entry.index)')
+            | {{entry.label}}
+        label.mt-2 Encrypted note for the recipient (optional)
+            textarea.form-control(rows='2', [disabled]='busy', [(ngModel)]='pending.note', maxlength='2048')
+        .d-flex.gap-2.mt-2
+            button.btn.btn-secondary((click)='pendingShare = null', [disabled]='busy') Cancel
+            button.btn.btn-primary((click)='confirmShare()', [disabled]='busy || !pending.recipientConfirmed || !pending.selected.size') Verify &amp; encrypt {{pending.selected.size}} selected
+    .card.card-body.mb-3(*ngIf='pendingBundle as pending')
+        h4 Review incoming secrets
+        div(*ngIf='!pending.source') Sender {{pending.preview.senderFingerprint}}
+        div(*ngIf='pending.source') {{pending.source}}
+        .text-warning(*ngIf='pending.preview.publicNote') The original sender placed this note in the readable bundle header.
+        div Destination {{pending.preview.destination}}
+        p(*ngIf='pending.preview.note') {{pending.preview.note}}
+        label(*ngIf='pending.source || pending.preview.senderFingerprint !== pending.preview.destination')
+            input.me-2(type='checkbox', [(ngModel)]='pending.senderConfirmed')
+            | {{pending.source ? 'I trust the source of this file and reviewed its contents.' : 'I verified this sender fingerprint through a trusted channel.'}}
+        label(*ngFor='let entry of pending.preview.entries')
+            input.me-2(type='checkbox', [checked]='pending.selected.has(entry.index)', (change)='$event.target.checked ? pending.selected.add(entry.index) : pending.selected.delete(entry.index)')
+            | {{entry.conflict ? 'Replace' : 'Add'}} {{entry.label}}
+        .d-flex.gap-2.mt-2
+            button.btn.btn-secondary((click)='pendingBundle = null') Cancel
+            button.btn.btn-primary((click)='applyBundle()', [disabled]='busy || !pending.senderConfirmed || !pending.selected.size') Import selected
+    .d-flex.align-items-center.mb-3
+        h3.m-0 GhostVault
+        span.badge.ms-3([class.bg-success]='vault.isOpen()', [class.bg-secondary]='!vault.isOpen()') {{vault.isOpen() ? 'UNLOCKED' : 'LOCKED'}}
+        .d-flex.ms-auto
+            button.btn.btn-primary.me-2(*ngIf='!vault.isOpen()', (click)='unlock()', [disabled]='busy')
+                i.fas.fa-unlock.me-2
+                span Unlock
+            button.btn.btn-secondary.me-2(*ngIf='vault.isOpen()', (click)='lockNow()')
+                i.fas.fa-lock.me-2
+                span Lock now
+            div(ngbDropdown)
+                button.btn.btn-secondary(ngbDropdownToggle, [disabled]='busy', translate) Options
+                div(ngbDropdownMenu)
+                    a(ngbDropdownItem, (click)='changePassphrase()')
+                        i.fas.fa-fw.fa-key
+                        span(translate) Change the master passphrase
+                    a(ngbDropdownItem, (click)='rotateMasterKey()')
+                        i.fas.fa-fw.fa-sync-alt
+                        span Rotate the master key
+                    a(ngbDropdownItem, (click)='replaceCompromisedIdentity()')
+                        i.fas.fa-fw.fa-key
+                        span Replace compromised vault identity…
+                    .dropdown-divider
+                    a(ngbDropdownItem, (click)='createRecoveryKit()')
+                        i.fas.fa-fw.fa-life-ring
+                        span Create a recovery kit…
+                    a(ngbDropdownItem, (click)='addEscrowRecipient()')
+                        i.fas.fa-fw.fa-user-shield
+                        span Add an escrow key (GhostVault ID)…
+                    .dropdown-divider
+                    a(ngbDropdownItem, (click)='copyShareableId()')
+                        i.fas.fa-fw.fa-id-card
+                        span Copy my GhostVault ID
+                    a(ngbDropdownItem, (click)='exportBackup()')
+                        i.fas.fa-fw.fa-file-export
+                        span Back up secrets for this vault only…
+                    a(ngbDropdownItem, (click)='archiveVault()')
+                        i.fas.fa-fw.fa-archive
+                        span Save encrypted recovery archive…
+                    a(ngbDropdownItem, (click)='shareSecrets()')
+                        i.fas.fa-fw.fa-share-alt
+                        span Share secrets with another GhostVault…
+                    a(ngbDropdownItem, (click)='importBundle()')
+                        i.fas.fa-fw.fa-file-import
+                        span Import a GhostVault bundle…
+                    a(ngbDropdownItem, (click)='recoverFromEscrow()')
+                        i.fas.fa-fw.fa-user-shield
+                        span Recover secrets from a vault held in escrow…
+                    .dropdown-divider
+                    a(ngbDropdownItem, (click)='importFromTabby()')
+                        i.fas.fa-fw.fa-file-import
+                        span Import secrets from a Tabby vault…
+                    a(ngbDropdownItem, (click)='exportForTabby()')
+                        i.fas.fa-fw.fa-file-export
+                        span Export for Tabby (older format)…
+                    .dropdown-divider
+                    a(ngbDropdownItem, (click)='archiveVault(true)')
+                        i.fas.fa-fw.fa-radiation-alt
+                        span Archive and remove vault…
+
+    .ghostvault-panel.mb-4
+        .row.g-2.small
+            .col-sm-3.text-muted Cipher suite
+            .col-sm-9.font-monospace {{vault.suite}}
+            .col-sm-3.text-muted Passphrase
+            .col-sm-9 {{vault.kdfSummary}}
+            .col-sm-3.text-muted Identity
+            .col-sm-9.font-monospace(*ngIf='vault.identityFingerprint') {{vault.identityFingerprint}}
+            .col-sm-9(*ngIf='!vault.identityFingerprint') created when the vault is upgraded
+            .col-sm-3.text-muted Generation
+            .col-sm-9 {{vault.generation ?? '—'}}
+        .progress.mt-3(*ngIf='progress !== null', style='height: 6px')
+            .progress-bar(role='progressbar', [style.width.%]='(progress ?? 0) * 100')
+
+    .mb-4(*ngIf='recipientSlots.length')
+        h5 Recovery &amp; escrow key slots
+        p.small.mb-2 A recovery archive preserves the encrypted vault and its identity. A recovery kit can unlock it. Store them separately. A secrets backup requires the existing vault identity.
+        .text-muted.small.mb-2 Each slot holds the master key encrypted with ML-KEM-1024 + ECDH P-384 to the key shown. Its secret half lives only in the recovery kit or the other vault.
+        .list-group
+            .list-group-item.d-flex.align-items-center(*ngFor='let slot of recipientSlots')
+                i.fas.fa-fw.me-3([class.fa-life-ring]='!slot.owner', [class.fa-user-shield]='slot.owner')
+                div
+                    div {{slot.label}}
+                    .small.text-muted.font-monospace(*ngIf='!slot.owner') Recovery kit {{slot.fingerprint}} · {{slot.created | date:'mediumDate'}}
+                    .small.text-muted.font-monospace(*ngIf='slot.owner') Escrow for the vault {{slot.owner}} · {{slot.created | date:'mediumDate'}}
+                button.btn.btn-link.ms-auto((click)='removeSlot(slot)', title='Remove this key slot', [disabled]='busy')
+                    i.fas.fa-trash
+
+    div(*ngIf='vaultContents')
+        .input-group.mb-4
+            .input-group-text
+                i.fas.fa-fw.fa-search
+            input.form-control(
+                type='search',
+                [placeholder]='"Filter"|translate',
+                [(ngModel)]='searchTerm'
+            )
+
+        .text-center(*ngIf='!vaultContents.secrets.length')
+            i.fas.fa-empty-set.fa-3x
+            h3.m-3(translate) Vault is empty
+
+        .list-group
+            .list-group-item.d-flex.align-items-center.p-1.ps-3(*ngFor='let secret of filteredSecrets')
+                .small.me-2.text-muted &#35;{{vaultContents.secrets.indexOf(secret) + 1}}
+                i.fas.fa-key
+                .me-auto {{getSecretLabel(secret)}}
+
+                .hover-reveal(ngbDropdown)
+                    button.btn.btn-link(ngbDropdownToggle)
+                        i.fas.fa-ellipsis-v
+                    div(ngbDropdownMenu)
+                        button(ngbDropdownItem, (click)='showSecret(secret)')
+                            i.fas.fa-fw.fa-eye
+                            span(translate) Show
+                        button(
+                            ngbDropdownItem,
+                            *ngIf='secret.type === VAULT_SECRET_TYPE_FILE',
+                            (click)='renameFile(castAny(secret))'
+                        )
+                            i.fas.fa-fw.fa-pencil-alt
+                            span(translate) Rename
+                        button(
+                            ngbDropdownItem,
+                            *ngIf='secret.type === VAULT_SECRET_TYPE_FILE',
+                            (click)='replaceFileContent(castAny(secret))'
+                        )
+                            i.fas.fa-fw.fa-file-import
+                            span(translate) Replace
+                        button(
+                            ngbDropdownItem,
+                            *ngIf='secret.type === VAULT_SECRET_TYPE_FILE',
+                            (click)='exportFile(castAny(secret))'
+                        )
+                            i.fas.fa-fw.fa-file-export
+                            span(translate) Export
+                        button(ngbDropdownItem, (click)='removeSecret(secret)')
+                            i.fas.fa-fw.fa-trash
+                            span(translate) Delete
+
+        h3.mt-5(translate) Options
+        .form-line
+            .header
+                .title(translate) Encrypt config file
+                .description(translate) Puts all of GhostShell's configuration into the vault
+            toggle(
+                [ngModel]='config.store.encrypted',
+                (click)='toggleConfigEncrypted()',
+            )
+
+    .text-center(*ngIf='!vaultContents')
+        i.fas.fa-key.fa-3x
+        h3.m-3(translate) Vault is locked
+        button.btn.btn-primary.m-2((click)='unlock()', [disabled]='busy', translate) Show vault contents

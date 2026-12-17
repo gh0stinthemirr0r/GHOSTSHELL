@@ -1,0 +1,35 @@
+# Local configuration, credentials and signing material
+.env
+.env.*
+!.env.example
+*.user
+*.pfx
+*.p12
+*.key
+*.pem
+/release-signing/
+/access/
+/work summaries/
+*.sqlite
+*.sqlite-*
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dependencies and generated files
+node_modules/
+/src/dist*/
+/src/app/assets/webpack/
+/src/extras/ghostshell-diagnose.cjs*
+/src/builtin-plugins/
+/vendor/target/
+/vendor/russh-npm/
+/vendor/ssh-key/tests/scratch/*
+!/vendor/ssh-key/tests/scratch/.gitkeep
+
+# Restore upstream key-parser test vectors only for the optional Rust suite.
+/vendor/ssh-key/tests/examples/*
+!/vendor/ssh-key/tests/examples/openssh-10.5/
+/vendor/ssh-key/tests/examples/openssh-10.5/id_mldsa44_ed25519

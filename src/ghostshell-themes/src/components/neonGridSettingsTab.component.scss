@@ -1,0 +1,119 @@
+:host {
+    display: block;
+}
+
+.gs-pack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.gs-pack-card {
+    position: relative;
+    text-align: left;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 14px 14px 12px;
+    cursor: pointer;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    transition: transform 0.12s ease-out, box-shadow 0.22s ease-out, border-color 0.22s;
+
+    &:hover {
+        transform: translateY(-2px);
+        border-color: var(--gs-accent-1);
+    }
+
+    &.active {
+        border-color: var(--gs-accent-1);
+        box-shadow: 0 0 0 1px var(--gs-accent-1) inset, 0 0 18px color-mix(in srgb, var(--gs-accent-1) 35%, transparent);
+    }
+}
+
+.gs-pack-bar {
+    height: 3px;
+    margin: -14px -14px 12px;
+}
+
+.gs-pack-name {
+    font-family: var(--gs-display-font);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.gs-pack-aesthetic {
+    font-family: var(--gs-ui-font);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.gs-pack-prompt {
+    font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, monospace;
+    font-size: 12px;
+    line-height: 1.35;
+    margin-bottom: 8px;
+    white-space: pre;
+}
+
+.gs-pack-swatches {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+
+    span {
+        width: 18px;
+        height: 8px;
+    }
+}
+
+.gs-pack-tagline {
+    font-size: 11px;
+    opacity: 0.75;
+}
+
+.gs-pack-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.gs-pack-filter {
+    padding: 3px 10px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--theme-fg) 18%, transparent);
+    background: transparent;
+    color: var(--theme-fg);
+    font-size: 12.5px;
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--gs-accent-1);
+    }
+
+    &.active {
+        background: var(--gs-accent-1);
+        border-color: var(--gs-accent-1);
+        color: var(--theme-bg);
+    }
+}
+
+.gs-pack-count {
+    margin-left: 6px;
+    opacity: 0.6;
+    font-size: 11px;
+}
+
+.gs-pack-search {
+    max-width: 14em;
+    margin-left: auto;
+}
+
+.gs-pack-credit {
+    margin-top: 6px;
+    font-size: 10.5px;
+    opacity: 0.55;
+}

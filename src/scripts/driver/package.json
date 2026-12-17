@@ -1,0 +1,9 @@
+{
+  "name": "ghostshell-driver",
+  "private": true,
+  "description": "Playwright-based driver for launching and screenshotting the GHOSTSHELL dev build (F-005 harness seed)",
+  "type": "module",
+  "dependencies": {
+    "playwright-core": "^1.48.0"
+  }
+}

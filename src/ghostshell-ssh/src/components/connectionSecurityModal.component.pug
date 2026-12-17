@@ -1,0 +1,13 @@
+.modal-header
+    h3.m-0 Connection security
+
+.modal-body
+    div(*ngFor='let hop of hops; let last = last', [class.mb-4]='!last')
+        .d-flex.align-items-center.mb-2
+            strong.me-2 {{hop.title}}
+            span.badge.ms-auto(*ngIf='hop.badge', [ngClass]='"text-bg-" + hop.badge.tone') {{hop.badge.label}}
+        ul.small.mb-0.ps-3
+            li(*ngFor='let line of hop.lines') {{line}}
+
+.modal-footer
+    button.btn.btn-primary((click)='modalInstance.close()') OK

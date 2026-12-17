@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tmMhEKH4uHFqv6zKDuJkhooLbZ4IJhsoj7BcFrlRt3E=' 'unsafe-eval'; worker-src blob:; connect-src http: https: ws: wss:; base-uri 'none'; form-action 'none'">
+<script>
+// The workbench embeds this document without allow-same-origin. Its opaque
+// origin and CSP also apply to workers created from its blob URLs.
+function start (event) {
+    const port = event.ports[0]
+    if (event.source !== parent || !port || typeof event.data?.bootstrap !== 'string') { return }
+    window.removeEventListener('message', start)
+    if (event.data.network !== true) {
+        const policy = document.createElement('meta')
+        policy.httpEquiv = 'Content-Security-Policy'
+        policy.content = "connect-src 'none'"
+        document.head.append(policy)
+    }
+    try {
+        const url = URL.createObjectURL(new Blob([event.data.bootstrap], { type: 'text/javascript' }))
+        let worker
+        try {
+            worker = new Worker(url, { name: 'GHOSTSHELL script' })
+        } finally {
+            URL.revokeObjectURL(url)
+        }
+        worker.onmessage = ({ data }) => port.postMessage(data)
+        worker.onerror = e => port.postMessage({ type: 'failed', message: e.message || 'Script worker failed' })
+        port.onmessage = ({ data }) => worker.postMessage(data)
+        window.addEventListener('pagehide', () => worker.terminate(), { once: true })
+        port.postMessage({ type: 'worker-ready' })
+    } catch (e) {
+        port.postMessage({ type: 'failed', message: String(e) })
+    }
+}
+window.addEventListener('message', start)
+</script>

@@ -1,0 +1,18 @@
+doctype html
+html.ghostshell
+    head
+        meta(charset='UTF-8')
+        meta(http-equiv='Content-Security-Policy', content="script-src 'self' 'unsafe-eval'; worker-src 'self' blob:; object-src 'none'; frame-src 'self'; base-uri 'self'")
+        base(href='index.html')
+        style.
+            body { transition: 0.5s background; }
+    body
+        style#custom-css
+        root
+        app-root
+            .preload-logo
+                div
+                    .ghostshell-logo
+                    h1.ghostshell-title GHOSTSHELL
+                    .progress
+                        .bar(style='width: 0%')

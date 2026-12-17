@@ -1,0 +1,102 @@
+.toolbox-body.p-3.h-100.overflow-auto
+    h4 Servers
+    .text-muted.small.mb-3 Small servers for labs and network gear: firmware and config copies over TFTP, files over HTTP, and an X server for remote graphical programs. They listen on this computer only unless you pick another interface, ask before serving a new address, and stop on their own.
+    .alert.alert-warning(*ngIf='!servers.enabled') Lab servers are turned off by policy.
+    .alert.alert-danger.py-2(*ngIf='error') {{error}}
+
+    .row.g-3(*ngIf='servers.enabled')
+        // ---------------------------------------------------------------- HTTP
+        .col-lg-6
+            .server-card
+                .d-flex.align-items-center.mb-2
+                    h5.m-0 HTTP
+                    span.badge.ms-2([class.bg-success]='servers.running.http', [class.bg-secondary]='!servers.running.http') {{servers.running.http ? 'running' : 'stopped'}}
+                    button.btn.btn-sm.ms-auto([class.btn-primary]='!servers.running.http', [class.btn-secondary]='servers.running.http', (click)='toggle("http")')
+                        | {{servers.running.http ? 'Stop' : 'Start'}}
+                .small.mb-2(*ngIf='servers.running.http')
+                    a.font-monospace((click)='copy(url("http"))', title='Copy') {{url('http')}}
+                .row.g-2.small
+                    .col-12
+                        label.text-muted Folder
+                        .input-group.input-group-sm
+                            input.form-control([(ngModel)]='s.http.root', (change)='save()', [disabled]='!!servers.running.http')
+                            button.btn.btn-secondary((click)='pickRoot("http")', [disabled]='!!servers.running.http') Choose…
+                    .col-7
+                        label.text-muted Listen on
+                        select.form-select.form-select-sm([(ngModel)]='s.http.bind', (ngModelChange)='save()', [disabled]='!!servers.running.http')
+                            option(*ngFor='let i of interfaces', [value]='i.address') {{i.name}}
+                    .col-2
+                        label.text-muted Port
+                        input.form-control.form-control-sm(type='number', [(ngModel)]='s.http.port', (change)='save()', [disabled]='!!servers.running.http')
+                    .col-3
+                        label.text-muted Stop after (min)
+                        input.form-control.form-control-sm(type='number', min='0', [(ngModel)]='s.http.autoStopMinutes', (change)='save()')
+                    .col-12
+                        label.d-flex.align-items-center
+                            input.form-check-input.me-2(type='checkbox', [(ngModel)]='s.http.listing', (ngModelChange)='save()', [disabled]='!!servers.running.http')
+                            span List folder contents
+
+        // ---------------------------------------------------------------- TFTP
+        .col-lg-6
+            .server-card
+                .d-flex.align-items-center.mb-2
+                    h5.m-0 TFTP
+                    span.badge.ms-2([class.bg-success]='servers.running.tftp', [class.bg-secondary]='!servers.running.tftp') {{servers.running.tftp ? 'running' : 'stopped'}}
+                    button.btn.btn-sm.ms-auto([class.btn-primary]='!servers.running.tftp', [class.btn-secondary]='servers.running.tftp', (click)='toggle("tftp")')
+                        | {{servers.running.tftp ? 'Stop' : 'Start'}}
+                .small.mb-2(*ngIf='servers.running.tftp')
+                    a.font-monospace((click)='copy(url("tftp"))', title='Copy') {{url('tftp')}}
+                .row.g-2.small
+                    .col-12
+                        label.text-muted Folder
+                        .input-group.input-group-sm
+                            input.form-control([(ngModel)]='s.tftp.root', (change)='save()', [disabled]='!!servers.running.tftp')
+                            button.btn.btn-secondary((click)='pickRoot("tftp")', [disabled]='!!servers.running.tftp') Choose…
+                    .col-7
+                        label.text-muted Listen on
+                        select.form-select.form-select-sm([(ngModel)]='s.tftp.bind', (ngModelChange)='save()', [disabled]='!!servers.running.tftp')
+                            option(*ngFor='let i of interfaces', [value]='i.address') {{i.name}}
+                    .col-2
+                        label.text-muted Port
+                        input.form-control.form-control-sm(type='number', [(ngModel)]='s.tftp.port', (change)='save()', [disabled]='!!servers.running.tftp')
+                    .col-3
+                        label.text-muted Stop after (min)
+                        input.form-control.form-control-sm(type='number', min='0', [(ngModel)]='s.tftp.autoStopMinutes', (change)='save()')
+                    .col-12
+                        label.d-flex.align-items-center
+                            input.form-check-input.me-2(type='checkbox', [(ngModel)]='s.tftp.allowWrite', (ngModelChange)='save()', [disabled]='!!servers.running.tftp')
+                            span Allow uploads (e.g. "copy running-config tftp:")
+
+        // ------------------------------------------------------------ X server
+        .col-lg-6
+            .server-card
+                .d-flex.align-items-center.mb-2
+                    h5.m-0 X server
+                    span.badge.ms-2([class.bg-success]='servers.xProcess', [class.bg-secondary]='!servers.xProcess') {{servers.xProcess ? servers.xServer?.name + ' running' : 'stopped'}}
+                    button.btn.btn-sm.ms-auto([class.btn-primary]='!servers.xProcess', [class.btn-secondary]='servers.xProcess', (click)='toggleX()', [disabled]='!xServers.length')
+                        | {{servers.xProcess ? 'Stop' : 'Start'}}
+                .small.text-muted.mb-2(*ngIf='!xServers.length') No X server found. Install VcXsrv, Xming or X410; SSH profiles with X11 forwarding then show remote windows here.
+                .row.g-2.small(*ngIf='xServers.length')
+                    .col-6
+                        label.text-muted Server
+                        select.form-select.form-select-sm([(ngModel)]='x.server', (ngModelChange)='save()')
+                            option(value='auto') First found
+                            option(*ngFor='let xs of xServers', [value]='xs.id') {{xs.name}}
+                    .col-6
+                        label.text-muted Mode
+                        select.form-select.form-select-sm([(ngModel)]='x.mode', (ngModelChange)='save()')
+                            option(value='multiwindow') One window per program
+                            option(value='windowed') One desktop window
+                            option(value='fullscreen') Full screen
+                    .col-12
+                        label.d-flex.align-items-center
+                            input.form-check-input.me-2(type='checkbox', [(ngModel)]='x.clipboard', (ngModelChange)='save()')
+                            span Share the clipboard
+                        label.d-flex.align-items-center
+                            input.form-check-input.me-2(type='checkbox', [(ngModel)]='x.accessControl', (ngModelChange)='save()')
+                            span Access control (off lets any program on the network draw windows here)
+
+    h5.mt-4 Log
+    .server-log
+        div(*ngFor='let line of servers.log') {{line}}
+        .text-muted(*ngIf='!servers.log.length') Nothing yet.

@@ -1,0 +1,1231 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: ghostshell-local/src/components/terminalTab.component.ts:113
+msgid "\"{command}\" is still running. Close?"
+msgstr ""
+
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:107
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:97
+msgid "{name} copy"
+msgstr ""
+
+#: ghostshell-core/src/components/transfersMenu.component.ts:54
+msgid "Abort all"
+msgstr ""
+
+#: ghostshell-terminal/src/features/zmodem.ts:71
+msgid "Accept"
+msgstr ""
+
+#: ghostshell-terminal/src/features/zmodem.ts:68
+msgid "Accept a ZMODEM session?"
+msgstr ""
+
+#: ghostshell-terminal/src/settings.ts:14
+msgid "Appearance"
+msgstr ""
+
+#: ghostshell-web/src/services/hostWindow.service.ts:19
+msgid "Are you sure you want to close GhostShell? You can disable this prompt in Settings -> Window."
+msgstr ""
+
+#: ghostshell-core/src/services/config.service.ts:515
+msgid "Are you sure?"
+msgstr ""
+
+#: ghostshell-serial/src/components/serialTab.component.ts:93
+#: ghostshell-serial/src/profiles.ts:88
+msgid "Baud rate"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:22
+msgid "Beginning of the line"
+msgstr ""
+
+#: ghostshell-core/src/utils.ts:61
+msgid "Blue"
+msgstr ""
+
+#: ghostshell-terminal/src/services/multifocus.service.ts:19
+msgid "Broadcast mode. Click anywhere to cancel."
+msgstr ""
+
+#: ghostshell-core/src/services/profiles.service.ts:455
+msgid "Built-in"
+msgstr ""
+
+#: ghostshell-electron/src/services/platform.service.ts:185
+#: ghostshell-electron/src/services/updater.service.ts:127
+#: ghostshell-local/src/cli.ts:53
+#: ghostshell-local/src/components/terminalTab.component.ts:118
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:117
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:79
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:99
+#: ghostshell-ssh/src/sftpContextMenu.ts:58
+#: ghostshell-terminal/src/api/baseTerminalTab.component.ts:559
+#: ghostshell-terminal/src/cli.ts:34
+msgid "Cancel"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:158
+msgid "Change tab color"
+msgstr ""
+
+#: ghostshell-core/src/services/profiles.service.ts:286
+msgid "Clear recent profiles"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:50
+msgid "Clear terminal"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:33
+msgid "Close"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:252
+msgid "Close focused pane"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:49
+msgid "Close other tabs"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:28
+#: ghostshell-core/src/tabContextMenu.ts:34
+msgid "Close tab"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:65
+msgid "Close tabs to the left"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:57
+msgid "Close tabs to the right"
+msgstr ""
+
+#: ghostshell-core/src/components/profileTree.component.ts:182
+msgid "Collapse group"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:157
+msgid "Color"
+msgstr ""
+
+#: ghostshell-terminal/src/settings.ts:29
+msgid "Color scheme"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:84
+msgid "Combine all tabs into the current tab"
+msgstr ""
+
+#: ghostshell-core/src/services/commands.service.ts:105
+msgid "Commands"
+msgstr ""
+
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:126
+msgid "Config deleted"
+msgstr ""
+
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:108
+msgid "Config downloaded"
+msgstr ""
+
+#: ghostshell-settings/src/settings.ts:73
+msgid "Config sync"
+msgstr ""
+
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:90
+msgid "Config uploaded"
+msgstr ""
+
+#: ghostshell-core/src/index.ts:230
+#: ghostshell-core/src/services/profiles.service.ts:340
+msgid "Connect to \"%s\"..."
+msgstr ""
+
+#: ghostshell-serial/src/components/serialTab.component.ts:60
+#: ghostshell-ssh/src/components/sshTab.component.ts:141
+#: ghostshell-telnet/src/components/telnetTab.component.ts:54
+msgid "Connecting"
+msgstr ""
+
+#: ghostshell-terminal/src/api/baseTerminalTab.component.ts:244
+#: ghostshell-terminal/src/api/baseTerminalTab.component.ts:252
+#: ghostshell-terminal/src/api/baseTerminalTab.component.ts:621
+#: ghostshell-terminal/src/api/baseTerminalTab.component.ts:841
+#: ghostshell-terminal/src/tabContextMenu.ts:34
+msgid "Copied"
+msgstr ""
+
+#: ghostshell-terminal/src/tabContextMenu.ts:30
+msgid "Copy"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:70
+#: ghostshell-terminal/src/tabContextMenu.ts:70
+msgid "Copy current path"
+msgstr ""
+
+#: ghostshell-electron/src/sftpContextMenu.ts:28
+msgid "Copy full path"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:146
+msgid "Copy session output (debug)"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:130
+msgid "Copy terminal state (debug)"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:10
+msgid "Copy to clipboard"
+msgstr ""
+
+#: ghostshell-core/src/services/config.service.ts:500
+msgid "Could not decrypt config"
+msgstr ""
+
+#: ghostshell-ssh/src/components/sshTab.component.ts:114
+msgid "Could not set up port forward on {host}"
+msgstr ""
+
+#: ghostshell-ssh/src/sftpContextMenu.ts:30
+msgid "Create directory"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:209
+msgid "Current process: {name}"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:268
+msgid "Decrease horizontal split size"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:260
+msgid "Decrease vertical split size"
+msgstr ""
+
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:116
+#: ghostshell-settings/src/components/editProfileGroupModal.component.ts:130
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:149
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:233
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:247
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:337
+#: ghostshell-settings/src/components/vaultSettingsTab.component.ts:59
+#: ghostshell-ssh/src/sftpContextMenu.ts:57
+#: ghostshell-ssh/src/sftpContextMenu.ts:65
+#: ghostshell-terminal/src/components/colorSchemeSettingsForMode.component.ts:91
+#: ghostshell-terminal/src/components/loginScriptsSettings.component.ts:32
+msgid "Delete"
+msgstr ""
+
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:147
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:231
+#: ghostshell-terminal/src/components/colorSchemeSettingsForMode.component.ts:89
+msgid "Delete \"{name}\"?"
+msgstr ""
+
+#: ghostshell-ssh/src/sftpContextMenu.ts:53
+msgid "Delete {fullPath}?"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:42
+msgid "Delete entire line"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:46
+msgid "Delete next word"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:38
+msgid "Delete previous word"
+msgstr ""
+
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:114
+msgid "Delete the config on the remote side?"
+msgstr ""
+
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:244
+msgid "Delete the group's profiles?"
+msgstr ""
+
+#: ghostshell-terminal/src/components/loginScriptsSettings.component.ts:29
+msgid "Delete this script?"
+msgstr ""
+
+#: ghostshell-settings/src/components/vaultSettingsTab.component.ts:57
+msgid "Delete vault contents?"
+msgstr ""
+
+#: ghostshell-ssh/src/components/sshTab.component.ts:229
+#: ghostshell-telnet/src/components/telnetTab.component.ts:83
+#: ghostshell-terminal/src/api/connectableTerminalTab.component.ts:36
+#: ghostshell-terminal/src/tabContextMenu.ts:106
+#: ghostshell-terminal/src/tabContextMenu.ts:110
+msgid "Disconnect"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:114
+msgid "Disconnect current tab (Serial/Telnet/SSH)"
+msgstr ""
+
+#: ghostshell-ssh/src/components/sshTab.component.ts:227
+#: ghostshell-telnet/src/components/telnetTab.component.ts:81
+msgid "Disconnect from {host}?"
+msgstr ""
+
+#: ghostshell-core/src/components/transfersMenu.component.ts:55
+msgid "Do not abort"
+msgstr ""
+
+#: ghostshell-ssh/src/components/sshTab.component.ts:230
+#: ghostshell-telnet/src/components/telnetTab.component.ts:84
+msgid "Do not close"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:80
+msgid "Down"
+msgstr ""
+
+#: ghostshell-ssh/src/sftpContextMenu.ts:45
+msgid "Download"
+msgstr ""
+
+#: ghostshell-ssh/src/sftpContextMenu.ts:38
+msgid "Download directory"
+msgstr ""
+
+#: ghostshell-electron/src/services/platform.service.ts:325
+msgid "Download here"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:145
+msgid "Duplicate"
+msgstr ""
+
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:83
+msgid "Duplicate an existing profile"
+msgstr ""
+
+#: ghostshell-local/src/tabContextMenu.ts:72
+msgid "Duplicate as administrator"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:68
+#: ghostshell-core/src/tabContextMenu.ts:146
+msgid "Duplicate tab"
+msgstr ""
+
+#: ghostshell-core/src/components/profileTree.component.ts:187
+msgid "Edit group"
+msgstr ""
+
+#: ghostshell-electron/src/sftpContextMenu.ts:34
+msgid "Edit locally"
+msgstr ""
+
+#: ghostshell-core/src/components/profileTree.component.ts:170
+msgid "Edit profile"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:26
+msgid "End of the line"
+msgstr ""
+
+#: ghostshell-core/src/services/config.service.ts:504
+#: ghostshell-core/src/services/config.service.ts:518
+msgid "Erase config"
+msgstr ""
+
+#: ghostshell-core/src/components/profileTree.component.ts:182
+msgid "Expand group"
+msgstr ""
+
+#: ghostshell-electron/src/terminalContextMenu.ts:23
+msgid "Export to file"
+msgstr ""
+
+#: ghostshell-ssh/src/components/sshPortForwardingModal.component.ts:28
+#: ghostshell-ssh/src/session/ssh.ts:506
+msgid "Failed to forward port {fw}"
+msgstr ""
+
+#: ghostshell-ssh/src/components/sshPortForwardingModal.component.ts:38
+msgid "Failed to stop forwarding {fw}"
+msgstr ""
+
+#: ghostshell-settings/src/components/vaultSettingsTab.component.ts:103
+msgid "File: {description}"
+msgstr ""
+
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:9
+msgid "Filter"
+msgstr ""
+
+#: ghostshell-core/src/components/profileTree.component.ts:226
+msgid "Filter results"
+msgstr ""
+
+#: ghostshell-terminal/src/tabContextMenu.ts:82
+msgid "Focus all panes"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:78
+msgid "Focus all panes at once (broadcast)"
+msgstr ""
+
+#: ghostshell-terminal/src/tabContextMenu.ts:75
+msgid "Focus all tabs"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:82
+msgid "Focus all tabs at once (broadcast)"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:208
+msgid "Focus next pane"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:212
+#: ghostshell-core/src/hotkeys.ts:216
+#: ghostshell-core/src/hotkeys.ts:220
+#: ghostshell-core/src/hotkeys.ts:224
+#: ghostshell-core/src/hotkeys.ts:228
+#: ghostshell-core/src/hotkeys.ts:232
+#: ghostshell-core/src/hotkeys.ts:236
+#: ghostshell-core/src/hotkeys.ts:240
+#: ghostshell-core/src/hotkeys.ts:244
+msgid "Focus pane {number}"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:204
+msgid "Focus previous pane"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:188
+msgid "Focus the pane above"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:192
+msgid "Focus the pane below"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:196
+msgid "Focus the pane on the left"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:200
+msgid "Focus the pane on the right"
+msgstr ""
+
+#: ghostshell-core/src/theme.ts:8
+msgid "Follow the color scheme"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:53
+msgid "Force CR"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:55
+msgid "Force CRLF"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:54
+msgid "Force LF"
+msgstr ""
+
+#: ghostshell-ssh/src/components/sshPortForwardingModal.component.ts:26
+msgid "Forwarded {fw}"
+msgstr ""
+
+#: ghostshell-core/src/utils.ts:62
+msgid "Green"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:32
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:45
+msgid "Hexadecimal"
+msgstr ""
+
+#: ghostshell-settings/src/settings.ts:15
+msgid "Hotkeys"
+msgstr ""
+
+#: ghostshell-terminal/src/features/zmodem.ts:69
+msgid "If you have not requested it, it could be a sign of malicious activity."
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:23
+msgid "Immediately echoes your input locally"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:56
+msgid "Implicit CR in every LF"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:57
+msgid "Implicit LF in every CR"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:264
+msgid "Increase horizontal split size"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:256
+msgid "Increase vertical split size"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:18
+msgid "Input is sent as you type"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:154
+msgid "Insert new line"
+msgstr ""
+
+#: ghostshell-electron/src/services/updater.service.ts:124
+msgid "Installing the update will close all tabs and restart GhostShell."
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:66
+msgid "Intelligent Ctrl-C (copy/abort)"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:34
+msgid "Jump to next word"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:30
+msgid "Jump to previous word"
+msgstr ""
+
+#: ghostshell-settings/src/components/editProfileGroupModal.component.ts:131
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:150
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:234
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:338
+#: ghostshell-settings/src/components/vaultSettingsTab.component.ts:60
+#: ghostshell-terminal/src/components/colorSchemeSettingsForMode.component.ts:92
+#: ghostshell-terminal/src/components/loginScriptsSettings.component.ts:33
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:51
+msgid "Keep"
+msgstr ""
+
+#: ghostshell-local/src/components/terminalTab.component.ts:117
+msgid "Kill"
+msgstr ""
+
+#: ghostshell-ssh/src/tabContextMenu.ts:32
+msgid "Launch WinSCP"
+msgstr ""
+
+#: ghostshell-ssh/src/hotkeys.ts:14
+msgid "Launch WinSCP for current SSH session"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:81
+msgid "Left"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:27
+msgid "Line by line"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:28
+msgid "Line editor, input is sent after you press Enter"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:142
+msgid "Load session output (debug)"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:126
+msgid "Load terminal state (debug)"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:22
+msgid "Local echo"
+msgstr ""
+
+#: ghostshell-local/src/profiles.ts:12
+msgid "Local terminal"
+msgstr ""
+
+#: ghostshell-core/src/services/profiles.service.ts:323
+msgid "Manage profiles"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:184
+msgid "Maximize the active pane"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:56
+msgid "Move tab to the left"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:60
+msgid "Move tab to the right"
+msgstr ""
+
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:246
+msgid "Move to \"Ungrouped\""
+msgstr ""
+
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:60
+msgid "Name for the new config"
+msgstr ""
+
+#: ghostshell-local/src/tabContextMenu.ts:53
+msgid "New admin tab"
+msgstr ""
+
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:58
+msgid "New config on {platform}"
+msgstr ""
+
+#: ghostshell-settings/src/components/vaultSettingsTab.component.ts:140
+msgid "New name"
+msgstr ""
+
+#: ghostshell-terminal/src/tabContextMenu.ts:176
+msgid "New profile name"
+msgstr ""
+
+#: ghostshell-local/src/hotkeys.ts:10
+msgid "New tab"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:284
+msgid "New tab: {profile}"
+msgstr ""
+
+#: ghostshell-local/src/buttonProvider.ts:20
+#: ghostshell-local/src/tabContextMenu.ts:27
+msgid "New terminal"
+msgstr ""
+
+#: ghostshell-electron/src/hotkeys.ts:10
+msgid "New window"
+msgstr ""
+
+#: ghostshell-electron/src/services/dockMenu.service.ts:63
+msgid "New Window"
+msgstr ""
+
+#: ghostshell-local/src/tabContextMenu.ts:37
+msgid "New with profile"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:40
+msgid "Next tab"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:48
+msgid "Next tab (MRU order)"
+msgstr ""
+
+#: ghostshell-core/src/utils.ts:60
+msgid "No color"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:17
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:40
+msgid "Normal"
+msgstr ""
+
+#: ghostshell-terminal/src/components/searchPanel.component.ts:108
+#: ghostshell-terminal/src/components/searchPanel.component.ts:98
+msgid "Not found"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:234
+msgid "Notify on activity"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:212
+msgid "Notify when done"
+msgstr ""
+
+#: ghostshell-electron/src/services/platform.service.ts:184
+msgid "Open"
+msgstr ""
+
+#: ghostshell-settings/src/hotkeys.ts:11
+msgid "Open Settings"
+msgstr ""
+
+#: ghostshell-settings/src/hotkeys.ts:25
+msgid "Open settings tab: {tab}"
+msgstr ""
+
+#: ghostshell-ssh/src/hotkeys.ts:18
+#: ghostshell-ssh/src/tabContextMenu.ts:25
+msgid "Open SFTP panel"
+msgstr ""
+
+#: ghostshell-core/src/utils.ts:63
+msgid "Orange"
+msgstr ""
+
+#: ghostshell-electron/src/shells/macDefault.ts:25
+msgid "OS default"
+msgstr ""
+
+#: ghostshell-electron/src/shells/winDefault.ts:43
+msgid "OS default ({name})"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:46
+msgid "Output is shown as a hexdump"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:41
+msgid "Output is shown as it is received"
+msgstr ""
+
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:98
+msgid "Overwrite local and sync"
+msgstr ""
+
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:78
+msgid "Overwrite remote and sync"
+msgstr ""
+
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:76
+msgid "Overwrite the config on the remote side and start syncing?"
+msgstr ""
+
+#: ghostshell-settings/src/components/configSyncSettingsTab.component.ts:96
+msgid "Overwrite the local config and start syncing?"
+msgstr ""
+
+#: ghostshell-terminal/src/components/inputProcessingSettings.component.ts:17
+msgid "Pass-through"
+msgstr ""
+
+#: ghostshell-settings/src/components/vaultSettingsTab.component.ts:99
+msgid "Passphrase for a private key with hash {hash}..."
+msgstr ""
+
+#: ghostshell-terminal/src/api/baseTerminalTab.component.ts:558
+#: ghostshell-terminal/src/cli.ts:33
+#: ghostshell-terminal/src/tabContextMenu.ts:39
+msgid "Paste"
+msgstr ""
+
+#: ghostshell-terminal/src/cli.ts:31
+msgid "Paste \"{text}\"?"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:14
+msgid "Paste from clipboard"
+msgstr ""
+
+#: ghostshell-terminal/src/api/baseTerminalTab.component.ts:565
+msgid "Paste multiple lines?"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:150
+msgid "Paste session output (debug)"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:134
+msgid "Paste terminal state (debug)"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:150
+msgid "Pin"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:72
+msgid "Pin or unpin tab"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:151
+msgid "Pin tab"
+msgstr ""
+
+#: ghostshell-serial/src/components/serialTab.component.ts:65
+msgid "Port opened"
+msgstr ""
+
+#: ghostshell-terminal/src/api/connectableTerminalTab.component.ts:87
+msgid "Press any key to reconnect"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:44
+msgid "Previous tab"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:52
+msgid "Previous tab (MRU order)"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:220
+msgid "Process completed"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:176
+msgid "Profile name"
+msgstr ""
+
+#: ghostshell-electron/src/services/dockMenu.service.ts:42
+msgid "Profiles"
+msgstr ""
+
+#: ghostshell-core/src/commands.ts:32
+#: ghostshell-settings/src/settings.ts:58
+msgid "Profiles & connections"
+msgstr ""
+
+#: ghostshell-core/src/utils.ts:64
+msgid "Purple"
+msgstr ""
+
+#: ghostshell-core/src/index.ts:229
+#: ghostshell-core/src/services/profiles.service.ts:339
+msgid "Quick connect"
+msgstr ""
+
+#: ghostshell-core/src/services/config.service.ts:487
+#: ghostshell-core/src/services/config.service.ts:505
+#: ghostshell-core/src/services/config.service.ts:519
+msgid "Quit"
+msgstr ""
+
+#: ghostshell-telnet/src/profiles.ts:50
+msgid "Raw socket connection"
+msgstr ""
+
+#: ghostshell-core/src/services/profiles.service.ts:273
+#: ghostshell-core/src/services/profiles.service.ts:287
+#: ghostshell-electron/src/services/dockMenu.service.ts:30
+msgid "Recent"
+msgstr ""
+
+#: ghostshell-terminal/src/api/connectableTerminalTab.component.ts:32
+#: ghostshell-terminal/src/tabContextMenu.ts:115
+#: ghostshell-terminal/src/tabContextMenu.ts:119
+msgid "Reconnect"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:110
+msgid "Reconnect current tab (Serial/Telnet/SSH)"
+msgstr ""
+
+#: ghostshell-core/src/utils.ts:65
+msgid "Red"
+msgstr ""
+
+#: ghostshell-terminal/src/features/zmodem.ts:72
+msgid "Reject"
+msgstr ""
+
+#: ghostshell-settings/src/components/releaseNotesTab.component.ts:27
+msgid "Release notes"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:138
+msgid "Rename"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:118
+msgid "Rename pane"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:24
+#: ghostshell-core/src/tabContextMenu.ts:139
+msgid "Rename tab"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:32
+msgid "Reopen last tab"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:62
+msgid "Reset zoom"
+msgstr ""
+
+#: ghostshell-serial/src/hotkeys.ts:14
+msgid "Restart current serial session"
+msgstr ""
+
+#: ghostshell-ssh/src/hotkeys.ts:10
+msgid "Restart current SSH session"
+msgstr ""
+
+#: ghostshell-telnet/src/hotkeys.ts:10
+msgid "Restart current Telnet session"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:76
+msgid "Restart tab"
+msgstr ""
+
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:335
+msgid "Restore settings to defaults ?"
+msgstr ""
+
+#: ghostshell-settings/src/components/editProfileGroupModal.component.ts:128
+msgid "Restore settings to inherited defaults ?"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:79
+msgid "Right"
+msgstr ""
+
+#: ghostshell-core/src/components/profileTree.component.ts:165
+#: ghostshell-local/src/cli.ts:52
+msgid "Run"
+msgstr ""
+
+#: ghostshell-local/src/cli.ts:50
+msgid "Run \"{command}\"?"
+msgstr ""
+
+#: ghostshell-terminal/src/tabContextMenu.ts:173
+msgid "Save as profile"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:173
+msgid "Save layout as profile"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:138
+msgid "Save session output (debug)"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:122
+msgid "Save terminal state (debug)"
+msgstr ""
+
+#: ghostshell-terminal/src/tabContextMenu.ts:208
+msgid "Saved"
+msgstr ""
+
+#: ghostshell-core/src/profiles.ts:19
+msgid "Saved layout"
+msgstr ""
+
+#: ghostshell-electron/src/terminalContextMenu.ts:39
+msgid "Saved to {path}"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:98
+msgid "Scroll terminal one line down"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:94
+msgid "Scroll terminal one line up"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:102
+msgid "Scroll terminal one page down"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:90
+msgid "Scroll terminal one page up"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:106
+msgid "Scroll terminal to bottom"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:86
+msgid "Scroll terminal to top"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:74
+msgid "Search"
+msgstr ""
+
+#: ghostshell-terminal/src/components/colorSchemeSelector.component.ts:8
+#: ghostshell-terminal/src/components/colorSchemeSettingsForMode.component.ts:9
+msgid "Search color schemes"
+msgstr ""
+
+#: ghostshell-settings/src/components/hotkeySettingsTab.component.ts:12
+msgid "Search hotkeys"
+msgstr ""
+
+#: ghostshell-plugin-manager/src/components/pluginsSettingsTab.component.ts:14
+msgid "Search plugins"
+msgstr ""
+
+#: ghostshell-electron/src/services/platform.service.ts:265
+#: ghostshell-electron/src/services/platform.service.ts:290
+msgid "Select"
+msgstr ""
+
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:78
+msgid "Select a base profile to use as a template"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:18
+msgid "Select all"
+msgstr ""
+
+#: ghostshell-electron/src/services/platform.service.ts:325
+msgid "Select destination folder for {name}"
+msgstr ""
+
+#: ghostshell-core/src/services/fileProviders.service.ts:47
+msgid "Select file storage"
+msgstr ""
+
+#: ghostshell-core/src/index.ts:242
+#: ghostshell-core/src/index.ts:257
+msgid "Select profile"
+msgstr ""
+
+#: ghostshell-core/src/services/profiles.service.ts:352
+msgid "Select profile or enter an address"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:33
+msgid "Send bytes by typing in hex values"
+msgstr ""
+
+#: ghostshell-serial/src/profiles.ts:14
+#: ghostshell-serial/src/profiles.ts:74
+msgid "Serial"
+msgstr ""
+
+#: ghostshell-serial/src/profiles.ts:53
+#: ghostshell-serial/src/profiles.ts:64
+msgid "Serial connection"
+msgstr ""
+
+#: ghostshell-serial/src/profiles.ts:73
+msgid "Serial: {description}"
+msgstr ""
+
+#: ghostshell-settings/src/buttonProvider.ts:28
+#: ghostshell-settings/src/components/settingsTab.component.ts:57
+msgid "Settings"
+msgstr ""
+
+#: ghostshell-terminal/src/api/baseTerminalTab.component.ts:623
+msgid "Shell does not support current path detection"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:288
+msgid "Show {type} profile selector"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:12
+msgid "Show command selector"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:123
+msgid "Show pane label"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:64
+msgid "Show pane labels (for rearranging)"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:16
+msgid "Show profile selector"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:292
+msgid "Show profile selector for group {name}"
+msgstr ""
+
+#: ghostshell-serial/src/hotkeys.ts:10
+msgid "Show Serial connections"
+msgstr ""
+
+#: ghostshell-terminal/src/tabContextMenu.ts:62
+msgid "Show toolbar"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:76
+msgid "Split"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:172
+msgid "Split to the bottom"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:86
+msgid "Split to the down"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:176
+#: ghostshell-core/src/tabContextMenu.ts:87
+msgid "Split to the left"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:168
+#: ghostshell-core/src/tabContextMenu.ts:85
+msgid "Split to the right"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:180
+msgid "Split to the top"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:88
+msgid "Split to the up"
+msgstr ""
+
+#: ghostshell-ssh/src/profiles.ts:80
+msgid "SSH connection"
+msgstr ""
+
+#: ghostshell-settings/src/components/vaultSettingsTab.component.ts:96
+msgid "SSH password for {user}@{host}:{port}"
+msgstr ""
+
+#: ghostshell-ssh/src/components/sshPortForwardingModal.component.ts:36
+msgid "Stopped forwarding {fw}"
+msgstr ""
+
+#: ghostshell-terminal/src/components/streamProcessingSettings.component.ts:52
+msgid "Strip"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:315
+msgid "Switch profile"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:248
+msgid "Switch profile in the active pane"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:100
+#: ghostshell-core/src/hotkeys.ts:104
+#: ghostshell-core/src/hotkeys.ts:108
+#: ghostshell-core/src/hotkeys.ts:112
+#: ghostshell-core/src/hotkeys.ts:116
+#: ghostshell-core/src/hotkeys.ts:120
+#: ghostshell-core/src/hotkeys.ts:124
+#: ghostshell-core/src/hotkeys.ts:128
+#: ghostshell-core/src/hotkeys.ts:132
+#: ghostshell-core/src/hotkeys.ts:136
+#: ghostshell-core/src/hotkeys.ts:140
+#: ghostshell-core/src/hotkeys.ts:144
+#: ghostshell-core/src/hotkeys.ts:148
+#: ghostshell-core/src/hotkeys.ts:152
+#: ghostshell-core/src/hotkeys.ts:156
+#: ghostshell-core/src/hotkeys.ts:160
+#: ghostshell-core/src/hotkeys.ts:164
+#: ghostshell-core/src/hotkeys.ts:88
+#: ghostshell-core/src/hotkeys.ts:92
+#: ghostshell-core/src/hotkeys.ts:96
+msgid "Tab {number}"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:248
+msgid "Tab activity"
+msgstr ""
+
+#: ghostshell-telnet/src/profiles.ts:34
+msgid "Telnet session"
+msgstr ""
+
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:83
+msgid "Template"
+msgstr ""
+
+#: ghostshell-terminal/src/api/baseTerminalTab.component.ts:214
+#: ghostshell-terminal/src/settings.ts:43
+msgid "Terminal"
+msgstr ""
+
+#: ghostshell-core/src/services/config.service.ts:484
+msgid "The vault must be unlocked to load your configuration."
+msgstr ""
+
+#: ghostshell-core/src/components/transfersMenu.component.ts:52
+msgid "There are active file transfers"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:20
+msgid "Toggle fullscreen mode"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:36
+msgid "Toggle last tab"
+msgstr ""
+
+#: ghostshell-electron/src/hotkeys.ts:14
+msgid "Toggle terminal window"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:118
+msgid "Toggle the Option key between Meta and normal (macOS)"
+msgstr ""
+
+#: ghostshell-core/src/services/config.service.ts:486
+#: ghostshell-core/src/services/config.service.ts:503
+msgid "Try again"
+msgstr ""
+
+#: ghostshell-core/src/hotkeys.ts:80
+msgid "Turn current tab's panes into separate tabs"
+msgstr ""
+
+#: ghostshell-core/src/services/profiles.service.ts:462
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:10
+msgid "Ungrouped"
+msgstr ""
+
+#: ghostshell-settings/src/components/profilesSettingsTab.component.ts:291
+msgid "Unknown"
+msgstr ""
+
+#: ghostshell-settings/src/components/vaultSettingsTab.component.ts:105
+msgid "Unknown secret of type {type} for {key}"
+msgstr ""
+
+#: ghostshell-core/src/tabContextMenu.ts:82
+msgid "Up"
+msgstr ""
+
+#: ghostshell-electron/src/services/updater.service.ts:126
+msgid "Update"
+msgstr ""
+
+#: ghostshell-electron/src/shells/linuxDefault.ts:31
+#: ghostshell-electron/src/shells/linuxDefault.ts:39
+msgid "User default"
+msgstr ""
+
+#: ghostshell-ssh/src/session/ssh.ts:701
+msgid "Using saved password"
+msgstr ""
+
+#: ghostshell-core/src/services/config.service.ts:483
+msgid "Vault is locked"
+msgstr ""
+
+#: ghostshell-core/src/services/fileProviders.service.ts:40
+msgid "Vault master passphrase needs to be set to allow storing secrets"
+msgstr ""
+
+#: ghostshell-core/src/components/welcomeTab.component.ts:25
+msgid "Welcome"
+msgstr ""
+
+#: ghostshell-settings/src/settings.ts:30
+msgid "Window"
+msgstr ""
+
+#: ghostshell-core/src/utils.ts:66
+msgid "Yellow"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:54
+msgid "Zoom in"
+msgstr ""
+
+#: ghostshell-terminal/src/hotkeys.ts:58
+msgid "Zoom out"
+msgstr ""

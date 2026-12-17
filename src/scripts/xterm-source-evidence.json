@@ -1,0 +1,172 @@
+{
+  "xtermCommit": "9a512d1abd6cb321f48eb4ee9b179acbc9b106c2",
+  "ligaturesLock": "https://raw.githubusercontent.com/xtermjs/xterm.js/9a512d1abd6cb321f48eb4ee9b179acbc9b106c2/addons/addon-ligatures/yarn.lock",
+  "ligaturesLockSha256": "0b3851665104083bf2e602b58416ad43a709574035297fedd966d5f8d399543b",
+  "evidence": [
+    {
+      "prefix": "LigaturesAddon/node_modules/font-ligatures/node_modules/font-finder",
+      "name": "font-finder",
+      "version": "1.0.4",
+      "basis": "xterm-addon-lock",
+      "integrity": "sha512-naF16RpjWUTFLqzhmdivYpBCrqySN6PI+a4GPtoEsCdvOpbKYTGeTjO7mxh3Wwjz4xKU+Oqx9kwOcteLDeMFQA==",
+      "count": 9,
+      "sha256": "d006d1c3df2141e968d49b7448b52e6725d67c42fc819b85050560153390de51"
+    },
+    {
+      "prefix": "LigaturesAddon/node_modules/font-ligatures",
+      "name": "font-ligatures",
+      "version": "1.4.1",
+      "basis": "xterm-addon-lock",
+      "integrity": "sha512-7W6zlfyhvCqShZ5ReUWqmSd9vBaUudW0Hxis+tqUjtHhsPU+L3Grf8mcZAtCiXHTzorhwdRTId2WeH/88gdFkw==",
+      "count": 13,
+      "sha256": "5fdf385d24d08ce5f603ff496e83915ccd3c63e18f594aeb10d2928d1b3310a2"
+    },
+    {
+      "prefix": "LigaturesAddon/node_modules/get-system-fonts",
+      "name": "get-system-fonts",
+      "version": "2.0.0",
+      "basis": "xterm-addon-lock",
+      "integrity": "sha512-iiM/DavyF2nnLdELzPBSHojzQJVai9WiwrRzn5gp2dutJuerC8qHyBoh4lxfVdKGbnb9eZ4p8Oefbuc3yExB7Q==",
+      "count": 2,
+      "sha256": "1b9503621890164b79d060b45961a7aae76f78415687918757278856cc668771"
+    },
+    {
+      "prefix": "ImageAddon/node_modules/inwasm",
+      "name": "inwasm",
+      "version": "0.0.13",
+      "basis": "xterm-addon-range",
+      "integrity": "sha512-gmULhw1wfF3tQ19y0TvcNH6A5jN7IuTD51kbZuy+ittUU59d+ZTQMb53wbGQuciMrledgagL3/ohnjUj5qJikQ==",
+      "count": 1,
+      "sha256": "8a788d10d0808495d1bd8de84e0d856c7d71a596bbf581054c0de35ffc19d8cb"
+    },
+    {
+      "prefix": "LigaturesAddon/node_modules/lru-cache",
+      "name": "lru-cache",
+      "version": "6.0.0",
+      "basis": "xterm-addon-lock",
+      "integrity": "sha512-Jo6dJ04CmSjuznwJSS3pUeWmd/H0ffTlkXXgwZi+eq1UCmqQwCh+eLsYOYCwY991i2Fah4h1BEMCx4qThGbsiA==",
+      "count": 1,
+      "sha256": "59cdc4738e81fa170bd5de2c272f0f4671173ea74756bb779dafe1bd1fb886ac"
+    },
+    {
+      "prefix": "LigaturesAddon/node_modules/opentype.js",
+      "name": "opentype.js",
+      "version": "0.8.0",
+      "basis": "xterm-addon-lock",
+      "integrity": "sha512-FQHR4oGP+a0m/f6yHoRpBOIbn/5ZWxKd4D/djHVJu8+KpBTYrJda0b7mLcgDEMWXE9xBCJm+qb0yv6FcvPjukg==",
+      "count": 35,
+      "sha256": "0331330329ed571af95a5e1952188202dbefc069e71de6b3c4bb82c64022c994"
+    },
+    {
+      "prefix": "LigaturesAddon/node_modules/promise-stream-reader",
+      "name": "promise-stream-reader",
+      "version": "1.0.1",
+      "basis": "xterm-addon-lock",
+      "integrity": "sha512-Tnxit5trUjBAqqZCGWwjyxhmgMN4hGrtpW3Oc/tRI4bpm/O2+ej72BB08l6JBnGQgVDGCLvHFGjGgQS6vzhwXg==",
+      "count": 1,
+      "sha256": "857a25595b29fb690941f1910191ff6fd486530c677a6720d10a6111771b3509"
+    },
+    {
+      "prefix": "ImageAddon/node_modules/sixel",
+      "name": "sixel",
+      "version": "0.16.0",
+      "basis": "xterm-addon-range",
+      "integrity": "sha512-xicu6Y6Cyhmv5rjyHxq2r5RnKerlL/nyZEGjOU5bLCshXkZryc9JFJThTCKPOAtWXCfeWquEKFVFfMPcTD25PA==",
+      "count": 3,
+      "sha256": "89a59a9fcb1f4a508975d4165363de5cd618a0c0a47d2e0693d79155ae856794"
+    },
+    {
+      "prefix": "LigaturesAddon/node_modules/tiny-inflate",
+      "name": "tiny-inflate",
+      "version": "1.0.2",
+      "basis": "xterm-addon-lock",
+      "integrity": "sha512-fEndoHfuiSlXtvG0EA1gB4uAdy2dbQ3WfOtQw1/Y8NQ9rxtGbGkENwfGmN0wK7OkxDz1lgc5Ei2LQ0oxKDUcVw==",
+      "count": 1,
+      "sha256": "58862a20bd0419754196d7c7414571529211f4616defee28b3764c6a3a1feb59"
+    },
+    {
+      "prefix": "ImageAddon/node_modules/xterm-wasm-parts",
+      "name": "xterm-wasm-parts",
+      "version": "0.1.0",
+      "basis": "xterm-addon-range",
+      "integrity": "sha512-GFE8yNJfdkytGpcsOZhkL3B8XyUqkR/Du3SdxRyFbJg+BBCKm3raaaflgIM4TwNQ2AOLz01BEEuB5FZXx8aNTQ==",
+      "count": 1,
+      "sha256": "ef04026eee74cc790954ab38b16d4c8d22c22eb54f7790e00d9e590b8c6f6c7c"
+    },
+    {
+      "prefix": "LigaturesAddon/node_modules/yallist",
+      "name": "yallist",
+      "version": "4.0.0",
+      "basis": "xterm-addon-lock",
+      "integrity": "sha512-3wdGidZyq5PB084XLES5TpOSRA3wjXAlIWMhum2kRcv/41Sn2emQ0dycQW4uZXLejwKvg6EsvbdlVL+FYEct7A==",
+      "count": 2,
+      "sha256": "eb5d597825b6fc9fdc253613c362be796655d8fc5e8ecf5de292011303af224d"
+    }
+  ],
+  "addons": [
+    {
+      "prefix": "CanvasAddon",
+      "name": "@xterm/addon-canvas",
+      "version": "0.6.0",
+      "integrity": "sha512-+nj2x595vItxfuAFxzXp46Izrh4EnEyS0Z60hX1iy6OFliP5OQu8Wu7n59m7m1vT6Q4nIWoN1WiH+VLAk4D9jQ==",
+      "count": 34,
+      "sha256": "5c913989478abc83af110fcc9463aab467719803e1ae0adf8dbc3acac538ea5e"
+    },
+    {
+      "prefix": "FitAddon",
+      "name": "@xterm/addon-fit",
+      "version": "0.9.0",
+      "integrity": "sha512-hDlPPbTVPYyvwXu/asW8HbJkI/2RMi0cMaJnBZYVeJB0SWP2NeESMCNr+I7CvBlyI0sAxpxOg8Wk4OMkxBz9WA==",
+      "count": 2,
+      "sha256": "3fbe5750fcb2babda62fc3159efb3379a15c607a1edccf34bc2157ff6ddbc57a"
+    },
+    {
+      "prefix": "ImageAddon",
+      "name": "@xterm/addon-image",
+      "version": "0.7.0",
+      "integrity": "sha512-OXJvmWXhJ5tdqSFX9yR2/d9AXwOz8+lJOghEPu2lSuwgLlMcOZ2YA+YuxPrisXIB2UctEHPAvVDGLbS9cESbzg==",
+      "count": 15,
+      "sha256": "7a9f6bc72bcc7897697093d7d3633052e67f5d517da34d656b41e77247d024df"
+    },
+    {
+      "prefix": "LigaturesAddon",
+      "name": "@xterm/addon-ligatures",
+      "version": "0.8.0",
+      "integrity": "sha512-hvClRA4a4saHXJV+Svxo6tC9NLN17coKbbFChhaQFvTe+TAx+G+LI1NytI8rmSIosOhg9m4uYB3J9o3Qyj4qxA==",
+      "count": 78,
+      "sha256": "b31ed275a68dfed582b11acacae78ca4e3a28407952d4c5cc92698965e62dc03"
+    },
+    {
+      "prefix": "SearchAddon",
+      "name": "@xterm/addon-search",
+      "version": "0.14.0",
+      "integrity": "sha512-gyKIjC1c2bqxBevPmWlMWRsHqiufUgl3HjN3OYim6YPClqNRUlTab7l8aW8i3W83XzU9q0gmAfIOe4KDmo0GfQ==",
+      "count": 5,
+      "sha256": "c28f104d21eaba4fbc6c5d0a9211b16cbfdedcec426f3836620598802be59305"
+    },
+    {
+      "prefix": "SerializeAddon",
+      "name": "@xterm/addon-serialize",
+      "version": "0.12.0",
+      "integrity": "sha512-VJGfiTYfWJ1MC+eBBm7lY29+EMxnwpl2i6GecEwqe/7oXr2OEdMofdrpeXMa8OtlMd9bqjfdIfOoSZMmAzBm3w==",
+      "count": 12,
+      "sha256": "bd8daef92b11ccfc43050f78ee419946ec63522838259bd15cdf4b7e3fed3b12"
+    },
+    {
+      "prefix": "Unicode11Addon",
+      "name": "@xterm/addon-unicode11",
+      "version": "0.7.0",
+      "integrity": "sha512-HIhQpRenrslPn6GlUmCYZcSXvdU0JkTgXQ66dx9QwXEzgNhoh70b7hXPZDBoMD/bH/7DYlseeGO7qKQlFzyhbA==",
+      "count": 7,
+      "sha256": "9124193150da18c352896e3efcb367625d511860c691b524390e951ba0a13b3b"
+    },
+    {
+      "prefix": "WebglAddon",
+      "name": "@xterm/addon-webgl",
+      "version": "0.17.0",
+      "integrity": "sha512-KUH//EZCz7j1+IekW8sZzmcj/y9gOLf/HMcsWXjg0Xr5cT1lIBIIbbBlbf5kZ+XnA/8c1IuBm1vx+blzlfPk0g==",
+      "count": 34,
+      "sha256": "a88da50c2590b6a21784555f6b1b7200af67739a57cdd3cf2fb68a895166a37e"
+    }
+  ]
+}

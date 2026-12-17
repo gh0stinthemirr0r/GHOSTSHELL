@@ -1,0 +1,595 @@
+// ============================================================================
+// NEON GRID — GHOSTSHELL interface chrome (F-201 / F-206)
+// Layered on top of the upstream "Follow the color scheme" theme (theme.new.scss).
+// Pack variables (--gs-*) and body classes (gs-pack-*, gs-tabs-*, gs-frame-*,
+// gs-intensity-*) are maintained by ThemePackService.
+// Design reference: docs/ghostshell/design/NEON-GRID-Design-Language.md
+// ============================================================================
+
+:root {
+    --gs-accent-1: #00f0ff;
+    --gs-accent-2: #8b5cf6;
+    --gs-accent-3: #ff2bd6;
+    --gs-gradient: linear-gradient(90deg, #00f0ff, #8b5cf6, #ff2bd6);
+    --gs-gradient-stops: #00f0ff, #8b5cf6, #ff2bd6;
+    --gs-danger: #ff3b6b;
+    --gs-warning: #ffe45e;
+    --gs-success: #2bffb1;
+    --gs-display-font: 'Orbitron', 'Bahnschrift', 'Segoe UI', sans-serif;
+    --gs-ui-font: 'Rajdhani', 'Bahnschrift', 'Segoe UI', sans-serif;
+
+    --gs-glow-1: color-mix(in srgb, var(--gs-accent-1) 55%, transparent);
+    --gs-glow-2: color-mix(in srgb, var(--gs-accent-2) 45%, transparent);
+    --gs-glow-3: color-mix(in srgb, var(--gs-accent-3) 45%, transparent);
+    --gs-hairline: color-mix(in srgb, var(--gs-accent-1) 24%, transparent);
+    --gs-grid-line: color-mix(in srgb, var(--gs-accent-2) 9%, transparent);
+    --gs-glow-soft: 0 0 4px var(--gs-glow-1), 0 0 12px color-mix(in srgb, var(--gs-accent-1) 22%, transparent);
+    --gs-glow-medium: 0 0 6px var(--gs-glow-1), 0 0 18px color-mix(in srgb, var(--gs-accent-1) 30%, transparent), 0 0 36px color-mix(in srgb, var(--gs-accent-2) 16%, transparent);
+    --gs-chamfer: 8px;
+    --gs-ease-neon: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+// ---------------------------------------------------------------- window frame
+body.gs-neon-grid:not(.gs-frame-none) app-root::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2000;
+    padding: 1px;
+    background: var(--gs-gradient);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.85;
+    transition: opacity 0.4s;
+}
+
+body.gs-frame-solid app-root::after {
+    background: var(--gs-accent-1);
+    opacity: 0.55;
+}
+
+body.gs-frame-sweep app-root::after {
+    background: linear-gradient(90deg, var(--gs-gradient-stops), var(--gs-accent-1));
+    background-size: 300% 100%;
+    animation: gs-frame-sweep 14s linear infinite;
+}
+
+body.gs-frame-pulse app-root::after {
+    animation: gs-frame-pulse 4s ease-in-out infinite;
+}
+
+body.gs-window-blurred app-root::after {
+    animation-play-state: paused;
+    opacity: 0.3;
+}
+
+// -------------------------------------------------------------------- tab bar
+body.gs-neon-grid app-root .main.content .tab-bar {
+    background:
+        linear-gradient(180deg, color-mix(in srgb, var(--theme-bg-more-2) 86%, var(--gs-accent-2) 14%) 0%, var(--theme-bg-more-2) 100%);
+    box-shadow: inset 0 -1px 0 var(--gs-hairline);
+
+    .btn-tab-bar {
+        font-family: var(--gs-ui-font);
+        letter-spacing: 0.08em;
+
+        &:hover {
+            background: color-mix(in srgb, var(--gs-accent-1) 12%, transparent) !important;
+
+            svg, path {
+                fill: var(--gs-accent-1);
+                filter: drop-shadow(0 0 4px var(--gs-glow-1));
+            }
+        }
+    }
+}
+
+body.gs-neon-grid app-root .main.content .tab-bar > .tabs tab-header {
+    font-family: var(--gs-ui-font);
+    font-weight: 600;
+    letter-spacing: 0.035em;
+    color: var(--theme-fg-more-2);
+    transition: background 0.22s var(--gs-ease-neon), color 0.22s;
+
+    .index {
+        color: var(--gs-accent-1);
+        opacity: 0.55;
+        font-family: var(--gs-display-font);
+        font-size: 11px;
+    }
+
+    .current-tab-indicator {
+        top: auto;
+        bottom: 0;
+        height: 2px;
+        background: var(--gs-gradient);
+        box-shadow: 0 0 8px var(--gs-glow-1);
+        transform-origin: left center;
+        animation: gs-sweep-in 0.22s var(--gs-ease-neon);
+    }
+
+    .progressbar {
+        background: var(--gs-gradient);
+        box-shadow: 0 0 6px var(--gs-glow-1);
+    }
+
+    .activity-indicator {
+        background: var(--gs-accent-1);
+        opacity: 0.55;
+        box-shadow: 0 0 6px var(--gs-glow-1);
+    }
+
+    &:hover:not(.active) {
+        background: color-mix(in srgb, var(--gs-accent-1) 7%, transparent);
+        color: var(--theme-fg);
+    }
+
+    &.active {
+        color: var(--theme-fg);
+        background: linear-gradient(180deg, color-mix(in srgb, var(--gs-accent-1) 11%, var(--body-bg)) 0%, var(--body-bg) 100%);
+        text-shadow: 0 0 10px var(--gs-glow-1);
+
+        .index {
+            opacity: 1;
+            text-shadow: 0 0 8px var(--gs-glow-1);
+        }
+    }
+}
+
+// HUD (angled) tabs for horizontal tab bars
+body.gs-tabs-angled app-root .main.content:not(.tabs-on-left):not(.tabs-on-right) .tab-bar > .tabs tab-header {
+    clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+    margin-right: -9px;
+    padding: 0 20px;
+}
+
+body.gs-tabs-rounded app-root .main.content:not(.tabs-on-left):not(.tabs-on-right) .tab-bar > .tabs tab-header {
+    border-radius: 12px 12px 0 0;
+    margin: 4px 2px 0;
+}
+
+// --------------------------------------------------------------- pane dividers
+body.gs-neon-grid split-tab-spanner {
+    background: color-mix(in srgb, var(--gs-accent-2) 24%, transparent);
+    transition: background 0.22s, box-shadow 0.22s;
+
+    &:hover, &.active {
+        background: var(--gs-accent-1);
+        box-shadow: 0 0 10px var(--gs-glow-1);
+    }
+}
+
+// ------------------------------------------------------------ start / welcome
+body.gs-neon-grid start-page,
+body.gs-neon-grid welcome-page {
+    background:
+        radial-gradient(ellipse at 50% 115%, color-mix(in srgb, var(--gs-accent-3) 26%, transparent) 0%, transparent 58%),
+        radial-gradient(ellipse at 50% -20%, color-mix(in srgb, var(--gs-accent-2) 18%, transparent) 0%, transparent 55%),
+        linear-gradient(transparent 0 calc(100% - 1px), var(--gs-grid-line) 0) 0 0 / 100% 34px,
+        linear-gradient(90deg, transparent 0 calc(100% - 1px), var(--gs-grid-line) 0) 0 0 / 34px 100%,
+        var(--theme-bg-more-2);
+
+    .list-group-item {
+        clip-path: polygon(var(--gs-chamfer) 0, 100% 0, 100% calc(100% - var(--gs-chamfer)), calc(100% - var(--gs-chamfer)) 100%, 0 100%, 0 var(--gs-chamfer));
+        border-left: 2px solid transparent;
+        transition: border-color 0.22s, background 0.22s, box-shadow 0.22s;
+
+        &:hover {
+            border-left-color: var(--gs-accent-1);
+            background: color-mix(in srgb, var(--gs-accent-1) 9%, var(--theme-bg-more));
+        }
+    }
+}
+
+body.gs-neon-grid .ghostshell-title {
+    font-family: var(--gs-display-font);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    background: var(--gs-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 12px var(--gs-glow-2));
+
+    sup {
+        -webkit-text-fill-color: var(--gs-accent-1);
+        letter-spacing: 0;
+    }
+}
+
+body.gs-neon-grid .ghostshell-logo {
+    filter: drop-shadow(0 0 16px var(--gs-glow-1));
+    animation: gs-breathe 6s ease-in-out infinite;
+}
+
+// ------------------------------------------------------------------ controls
+body.gs-neon-grid {
+    ::selection {
+        background: color-mix(in srgb, var(--gs-accent-2) 45%, transparent);
+    }
+
+    // primary buttons: one solid accent, not a gradient
+    .btn-primary {
+        background-image: none;
+        background-color: var(--gs-accent-1);
+        border: 1px solid var(--gs-accent-1);
+        color: var(--theme-bg);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        box-shadow: 0 0 8px color-mix(in srgb, var(--gs-accent-1) 30%, transparent);
+
+        &:hover,
+        &:focus-visible {
+            background-color: color-mix(in srgb, var(--gs-accent-1) 82%, #fff);
+            border-color: color-mix(in srgb, var(--gs-accent-1) 82%, #fff);
+            color: var(--theme-bg);
+            box-shadow: 0 0 12px color-mix(in srgb, var(--gs-accent-1) 50%, transparent);
+        }
+
+        &:active {
+            background-color: color-mix(in srgb, var(--gs-accent-1) 75%, #000);
+        }
+
+        &:disabled,
+        &.disabled {
+            opacity: 0.45;
+            box-shadow: none;
+        }
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--gs-accent-1);
+        box-shadow: 0 0 0 1px var(--gs-accent-1), 0 0 10px var(--gs-glow-1);
+    }
+
+    .form-check-input:checked {
+        background-color: var(--gs-accent-1);
+        border-color: var(--gs-accent-1);
+        box-shadow: 0 0 8px var(--gs-glow-1);
+    }
+
+    .nav-pills .nav-link.active {
+        background: linear-gradient(90deg, color-mix(in srgb, var(--gs-accent-1) 22%, transparent), transparent);
+        box-shadow: inset 2px 0 0 var(--gs-accent-1);
+        color: var(--theme-fg);
+    }
+
+    h3 {
+        font-family: var(--gs-ui-font);
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .modal-content,
+    .dropdown-menu,
+    .popover {
+        border: 1px solid var(--gs-hairline);
+        box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55), 0 0 32px color-mix(in srgb, var(--gs-accent-2) 18%, transparent);
+    }
+
+    .modal-backdrop.show {
+        backdrop-filter: blur(3px);
+    }
+
+    .list-group-item.active {
+        box-shadow: inset 3px 0 0 var(--gs-accent-1);
+    }
+
+    .toast-container .ngx-toastr {
+        border-left: 3px solid var(--gs-accent-1);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), 0 0 18px color-mix(in srgb, var(--gs-accent-1) 25%, transparent);
+    }
+
+    .toast-container .toast-error {
+        border-left-color: var(--gs-danger);
+    }
+
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: color-mix(in srgb, var(--gs-accent-2) 40%, transparent);
+
+        &:hover {
+            background: var(--gs-accent-1);
+        }
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+}
+
+// ------------------------------------------------------------ pack signatures
+// Vaporwave: sunset-gradient modal headers
+body.gs-pack-palm-mall-95 .modal-header {
+    background: linear-gradient(90deg, color-mix(in srgb, #ff71ce 28%, transparent), color-mix(in srgb, #01cdfe 28%, transparent));
+}
+
+// Cyberpunk HUD corner brackets on dialogs
+body.gs-pack-neon-ronin .modal-content,
+body.gs-pack-acid-rain .modal-content {
+    background-image:
+        linear-gradient(var(--gs-accent-1), var(--gs-accent-1)), linear-gradient(var(--gs-accent-1), var(--gs-accent-1)),
+        linear-gradient(var(--gs-accent-1), var(--gs-accent-1)), linear-gradient(var(--gs-accent-1), var(--gs-accent-1));
+    background-size: 14px 2px, 2px 14px, 14px 2px, 2px 14px;
+    background-position: top left, top left, bottom right, bottom right;
+    background-repeat: no-repeat;
+}
+
+// ------------------------------------------------------------- motion safety
+body.gs-intensity-focus,
+body.gs-reduced-motion,
+body.no-animations {
+    app-root::after,
+    .ghostshell-logo,
+    tab-header .current-tab-indicator {
+        animation: none !important;
+    }
+}
+
+body.gs-intensity-focus app-root::after {
+    opacity: 0.35;
+}
+
+@keyframes gs-frame-sweep {
+    from { background-position: 0% 50%; }
+    to { background-position: 300% 50%; }
+}
+
+// 0.25 Hz — far below the 3 Hz photosensitivity threshold (F-211)
+@keyframes gs-frame-pulse {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.9; }
+}
+
+@keyframes gs-sweep-in {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes gs-breathe {
+    0%, 100% { filter: drop-shadow(0 0 10px var(--gs-glow-1)); }
+    50% { filter: drop-shadow(0 0 24px var(--gs-glow-2)); }
+}
+
+// ------------------------------------------------------------- calm packs
+// Business, high-contrast, standard and editor-classic packs: the NEON GRID layout without
+// glow, grid lines or chamfers. Accents stay as flat colors.
+body.gs-calm {
+    --gs-glow-1: transparent;
+    --gs-glow-2: transparent;
+    --gs-glow-3: transparent;
+    --gs-glow-soft: none;
+    --gs-glow-medium: none;
+    --gs-grid-line: transparent;
+    --gs-hairline: color-mix(in srgb, var(--theme-fg) 12%, transparent);
+    --gs-chamfer: 0px;
+}
+
+// ------------------------------------------------------------- racing lights frame
+// A glowing edge in the pack's gradient, with light streaks racing around it
+// (.gs-race, maintained by ThemePackService). The streaks follow the window edge with a CSS
+// motion path, so they keep a constant speed and turn smoothly at the corners.
+body.gs-frame-race {
+    --gs-race-duration: 22s;
+    --gs-race-glow: color-mix(in srgb, var(--gs-accent-1) 60%, transparent);
+}
+
+body.gs-frame-race.gs-intensity-full { --gs-race-duration: 17s; }
+body.gs-frame-race.gs-intensity-overdrive { --gs-race-duration: 12s; }
+
+body.gs-frame-race app-root::after {
+    padding: 1px;
+    background: var(--gs-gradient);
+    opacity: 0.8;
+    filter: drop-shadow(0 0 5px var(--gs-race-glow));
+}
+
+.gs-race {
+    position: fixed;
+    inset: 0;
+    z-index: 2001;
+    pointer-events: none;
+    overflow: hidden;
+    // a faint neon haze along the whole edge
+    box-shadow: inset 0 0 16px -8px var(--gs-race-glow);
+}
+
+.gs-race-light {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 620px;
+    height: 2px;
+    border-radius: 2px;
+    offset-path: inset(1px round 12px);
+    offset-rotate: auto;
+    offset-anchor: 100% 50%;
+    // a long tail that fades in towards the head
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--race-color) 35%, transparent) 45%, color-mix(in srgb, var(--race-color) 80%, transparent) 85%, var(--race-color));
+    box-shadow: 0 0 4px color-mix(in srgb, var(--race-color) 80%, transparent), 0 0 10px color-mix(in srgb, var(--race-color) 40%, transparent);
+    animation: gs-race var(--gs-race-duration) linear infinite;
+    animation-delay: calc(var(--gs-race-duration) * var(--race-phase) * -1);
+    will-change: offset-distance;
+
+    // the bright head of the streak
+    // a tiny bright head
+    &::after {
+        content: '';
+        position: absolute;
+        right: -1px;
+        top: -1px;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 0 5px 1px var(--race-color);
+        opacity: 0.95;
+    }
+}
+
+body.gs-intensity-overdrive .gs-race-light {
+    height: 2.5px;
+    width: 760px;
+}
+
+// calm packs: thinner, softer streaks
+body.gs-calm .gs-race {
+    opacity: 0.85;
+}
+
+body.gs-calm .gs-race-light {
+    height: 1.5px;
+    box-shadow: 0 0 4px color-mix(in srgb, var(--race-color) 60%, transparent);
+
+    &::after {
+        width: 3px;
+        height: 3px;
+        top: -0.75px;
+    }
+}
+
+body.gs-window-blurred .gs-race-light {
+    animation-play-state: paused;
+    opacity: 0.35;
+}
+
+// Focus, reduced motion and the Animations switch: the glowing edge stays, the lights stop
+body.gs-intensity-focus .gs-race,
+body.gs-reduced-motion .gs-race,
+body.no-animations .gs-race {
+    display: none;
+}
+
+@keyframes gs-race {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
+}
+
+// ------------------------------------------------------------- neon edge frame
+// A solid neon line round the window whose color drifts through the pack's accents. The colors
+// come tuned to the theme's background (edge.ts); ThemePackService writes them as the
+// `gs-edge-cycle` keyframes. The color moves in small steps, about ten a second, so the edge is
+// repainted rarely. The line and its glow are a plain border and inset shadows on the edge
+// element itself (no mask), so the glow is not cut off and follows the drifting color.
+@property --gs-edge-color {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #00f0ff;
+}
+
+// line width, drift speed and the glow (a near and a far inset shadow: size, spread, strength)
+body.gs-frame-neon {
+    --gs-edge-color: var(--gs-edge-static, var(--gs-accent-1));
+    --gs-edge-duration: 36s;
+    --gs-edge-width: 1.5px;
+    --gs-edge-near: 4px;
+    --gs-edge-near-alpha: 70%;
+    --gs-edge-far: 16px;
+    --gs-edge-far-spread: -4px;
+    --gs-edge-far-alpha: 45%;
+}
+
+body.gs-frame-neon.gs-intensity-full {
+    --gs-edge-duration: 24s;
+    --gs-edge-width: 2px;
+    --gs-edge-far: 20px;
+}
+
+body.gs-frame-neon.gs-intensity-overdrive {
+    --gs-edge-duration: 14s;
+    --gs-edge-width: 2px;
+    --gs-edge-near: 6px;
+    --gs-edge-near-alpha: 80%;
+    --gs-edge-far: 28px;
+    --gs-edge-far-spread: -6px;
+    --gs-edge-far-alpha: 55%;
+}
+
+// business, editor and high-contrast packs, and light backgrounds: the same line, a hint of glow
+body.gs-frame-neon.gs-calm,
+body.gs-frame-neon.gs-light-chrome {
+    --gs-edge-near: 3px;
+    --gs-edge-near-alpha: 35%;
+    --gs-edge-far-alpha: 0%;
+}
+
+body.gs-frame-neon.gs-calm {
+    --gs-edge-duration: 48s;
+    --gs-edge-width: 1px;
+}
+
+// as specific as the masked ring of the other frame styles, so it replaces it
+body.gs-neon-grid.gs-frame-neon app-root::after {
+    padding: 0;
+    background: none;
+    -webkit-mask: none;
+    mask: none;
+    border: var(--gs-edge-width) solid var(--gs-edge-color);
+    box-shadow:
+        inset 0 0 var(--gs-edge-near) color-mix(in srgb, var(--gs-edge-color) var(--gs-edge-near-alpha), transparent),
+        inset 0 0 var(--gs-edge-far) var(--gs-edge-far-spread) color-mix(in srgb, var(--gs-edge-color) var(--gs-edge-far-alpha), transparent);
+    opacity: 0.95;
+    animation: gs-edge-cycle var(--gs-edge-duration) steps(16) infinite;
+}
+
+// follow the rounded window corners of Windows 11 (square when maximized, like Windows)
+body:not(.gs-window-maximized) app-root.platform-win32::after {
+    border-radius: 8px;
+}
+
+body.gs-neon-grid.gs-frame-neon.gs-window-blurred app-root::after {
+    animation-play-state: paused;
+    opacity: 0.45;
+}
+
+// Focus, reduced motion and the Animations switch: a steady line in the first color
+body.gs-neon-grid.gs-frame-neon.gs-intensity-focus app-root::after,
+body.gs-neon-grid.gs-frame-neon.gs-reduced-motion app-root::after,
+body.gs-neon-grid.gs-frame-neon.no-animations app-root::after {
+    animation: none;
+}
+
+body.gs-neon-grid.gs-frame-neon.gs-intensity-focus app-root::after {
+    opacity: 0.5;
+}
+
+// The bars under the tabs (the active tab's underline, the activity marks of the others) drift
+// through the same colors, in step with the window edge (ThemePackService lines the phases up).
+body.gs-neon-grid.gs-frame-neon app-root .main.content .tab-bar > .tabs tab-header {
+    .current-tab-indicator {
+        background: var(--gs-edge-color);
+        box-shadow: 0 0 8px color-mix(in srgb, var(--gs-edge-color) 70%, transparent);
+        animation: gs-sweep-in 0.22s var(--gs-ease-neon), gs-edge-cycle var(--gs-edge-duration) steps(16) infinite;
+    }
+
+    .activity-indicator {
+        background: var(--gs-edge-color);
+        box-shadow: 0 0 6px color-mix(in srgb, var(--gs-edge-color) 60%, transparent);
+        animation: gs-edge-cycle var(--gs-edge-duration) steps(16) infinite;
+    }
+}
+
+body.gs-neon-grid.gs-frame-neon.gs-window-blurred app-root .main.content .tab-bar > .tabs tab-header {
+    .current-tab-indicator, .activity-indicator {
+        animation-play-state: paused;
+    }
+}
+
+body.gs-neon-grid.gs-frame-neon.gs-intensity-focus,
+body.gs-neon-grid.gs-frame-neon.gs-reduced-motion,
+body.gs-neon-grid.gs-frame-neon.no-animations {
+    app-root .main.content .tab-bar > .tabs tab-header {
+        .current-tab-indicator, .activity-indicator {
+            animation: none;
+        }
+    }
+}

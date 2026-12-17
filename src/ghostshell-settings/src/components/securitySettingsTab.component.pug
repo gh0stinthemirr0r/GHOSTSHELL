@@ -1,0 +1,106 @@
+h3 Security
+p.text-danger(*ngIf='managedError') {{managedError}}
+section.mb-3(*ngIf='managed')
+    .mb-2(*ngIf='managed.audit as audit')
+        strong Managed audit delivery
+        p {{audit.pending}} awaiting acknowledgement · {{audit.acknowledged}} retained locally. Acknowledged events are retained up to 30 days or 2,000 entries.
+        p(*ngIf='audit.lastDelivery') Last acknowledged {{audit.lastDelivery}}
+        p(*ngIf='audit.lastFailure') Delivery attempt failed at {{audit.lastFailure}}. Pending events will retry.
+        button.btn.btn-sm.btn-secondary(*ngIf='managed.hasCollector', (click)='refreshAudit()') Retry delivery and refresh
+        p(*ngIf='!managed.hasCollector') No collector URL is configured in the managed policy.
+    h4 Organization policy
+    p {{managed.source}} · {{managed.tenant}} · {{managed.actor}} · revision {{managed.revision}} · expires {{managed.expires}}
+    details
+        summary Effective grants
+        ul
+            li(*ngFor='let g of managed.grants') {{g.action}} · {{g.resource}} · {{g.ticket || "Any ticket"}} · expires {{g.expires}}
+
+.text-muted.mb-3 How GHOSTSHELL protects secrets, configuration and connections, including against attackers who record traffic today to decrypt it with a quantum computer later.
+
+table.table.table-sm.align-middle.mb-4
+    thead
+        tr
+            th Area
+            th Protection
+            th Status
+    tbody
+        tr(*ngFor='let row of status')
+            td {{row.area}}
+            td.small {{row.protection}}
+            td
+                span.badge([class.bg-success]='row.good', [class.bg-warning]='!row.good', [class.text-dark]='!row.good') {{row.state}}
+
+h4 Connections
+.form-line
+    .header
+        .title SSH key exchange
+        .description {{sshPolicy.description}}
+    select.form-control([(ngModel)]='s.sshPolicy', (ngModelChange)='save()')
+        option(*ngFor='let p of sshPolicies', [value]='p.id') {{p.name}}
+
+.form-line
+    .header
+        .title HTTPS through Node
+        .description {{tlsPolicy.description}} Applies to plugin installs and to plugins' own HTTPS requests, from the next connection on. TUF metadata uses Node. Settings sync, plugin search and the Electron updater download use Chromium. Their negotiated TLS groups are unobserved.
+    select.form-control([ngModel]='s.tlsPolicy === "legacy" ? "pq-hybrid" : s.tlsPolicy', (ngModelChange)='s.tlsPolicy = $event; save()')
+        option(*ngFor='let p of tlsPolicies', [value]='p.id') {{p.name}}
+
+.form-line
+    .header
+        .title Warn before unencrypted sessions
+        .description Telnet and raw-socket connections send everything, passwords included, as plain text
+    toggle([(ngModel)]='s.warnPlaintextProtocols', (ngModelChange)='save()')
+
+h4.mt-4 Data at rest
+.form-line
+    .header
+        .title Encrypt the configuration file
+        .description Stores all of config.yaml inside GhostVault
+    toggle([ngModel]='config.store.encrypted', (click)='toggleConfigEncrypted()')
+
+.form-line
+    .header
+        .title Encrypt GhostLine command history
+        .description Persistent history requires an unlocked vault. Switching this off uses memory only and leaves sealed history intact.
+    toggle([ngModel]='s.encryptHistory', (ngModelChange)='toggleNeedsVault("encryptHistory", $event)')
+
+.form-line
+    .header
+        .title Encrypt session logs
+        .description Protected recording requires GhostVault and ends on lock. Decrypt sealed files from the command palette.
+    toggle([ngModel]='s.encryptLogs', (ngModelChange)='toggleNeedsVault("encryptLogs", $event)')
+
+.form-line
+    .header
+        .title Vault passphrase hardness
+        .description Argon2id cost for the next passphrase you set. High resists GPU and ASIC cracking best, but unlocking takes several seconds.
+    select.form-control([(ngModel)]='s.vaultKdf', (ngModelChange)='save()')
+        option(value='standard') Standard (64 MiB, 3 passes; RFC 9106)
+        option(value='high') High (256 MiB, 3 passes)
+
+h4.mt-4 Session hygiene
+.form-line
+    .header
+        .title GhostVault process protection
+        .description Each desktop window uses a separate vault process. Locking the computer or putting it to sleep closes these processes and requires a new unlock.
+    span.badge.bg-secondary Always on
+
+.form-line
+    .header
+        .title Clear copied secrets from the clipboard
+        .description Seconds after copying a secret from GhostVault; 0 keeps it
+    input.form-control(type='number', min='0', max='600', [(ngModel)]='s.clipboardClearSeconds', (ngModelChange)='save()')
+
+h4.mt-4 What this does and does not cover
+ul.small.text-muted
+    li AES-256 and Argon2id keep their strength against quantum computers (Grover's search leaves AES-256 at 128-bit security). The vault's everyday unlock path is entirely symmetric.
+    li Public-key cryptography is where quantum computers break things. Every public-key operation in GhostVault is a hybrid of a NIST post-quantum algorithm (ML-KEM-1024, ML-DSA-87; FIPS 203/204) and P-384, so it stays secure while either half does.
+    li ML-KEM and ML-DSA come from @noble/post-quantum, a pure TypeScript implementation that passes NIST test vectors but has not been independently audited and does not claim constant-time execution. The P-384 half runs in BoringSSL; the hybrid design keeps a weakness in one half from exposing keys.
+    li SSH: every policy offers post-quantum key exchange first, and "Quantum-safe only" offers nothing else. After the handshake each SSH tab shows the key exchange the server chose, when the SSH library reports it, with a warning when it is classical (Settings → SSH shows what this build's SSH library implements and reports). A jump host's connection keeps at least the policy of the connection through it, and connections are shared between tabs only under the same policy. A proxy command's own connection, and WinSCP's, are outside the policy.
+    li SSH authentication: post-quantum hybrid host keys (ssh-mldsa44-ed25519) are preferred for servers not yet trusted when this build's SSH library implements them; servers already trusted keep their key type. ML-DSA user keys log in like any other key file where the library implements them. Host and user keys only have to hold during the handshake, so recorded traffic does not depend on them.
+    li SSH profiles store their algorithm lists alphabetically, which in Tabby put ML-KEM last and AES-128-CTR with HMAC-SHA1 first; GHOSTSHELL orders them strongest first under every policy. OpenSSH strict key exchange (the Terrapin fix) is always on.
+    li HTTPS: the policy applies as soon as the configuration can be read (an encrypted one once GhostVault is unlocked; until then, the policy last applied), in every window and in the main process. The TLS library lets GHOSTSHELL choose the key exchange but not the TLS 1.3 cipher; the server picks AES-256-GCM, ChaCha20-Poly1305 or AES-128-GCM. Chromium's network stack cannot be restricted to post-quantum groups.
+    li Legacy SSH exceptions require a reviewed algorithm and expiry for each affected hop. Older HTTPS legacy preferences now use the TLS 1.2 minimum. Tabby vaults are upgraded on unlock.
+    li Changing the passphrase replaces the master key and preserves the identity and file keys. If those keys may have been exposed, choose “Replace compromised vault identity” in Vault settings. Historical records remain accessible to anyone holding their original keys.
+    li Encrypted history and logs: each record is AES-256-GCM, bound to its file and position, so edits, reordering and records from another file are detected. File names, sizes and timestamps stay visible.
+    li Locking wipes the master key. The vault's identity secret keys and the history and logs keyring are JavaScript strings while unlocked: locking drops them, but they cannot be wiped and remain in memory until the garbage collector reuses it. History keys are released after each transaction. Text you type (passphrases) passes through strings too.

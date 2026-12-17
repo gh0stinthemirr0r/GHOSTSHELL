@@ -1,0 +1,477 @@
+h3 Network operations
+.alert.alert-warning(*ngIf='needsReview', role='alert') An interrupted change may have reached a device. Inspect the device before retrying. Review the outcome in Change.
+.alert.alert-secondary(*ngIf='locked')
+    p Network operations locked. Unsaved case data was cleared.
+    button.btn.btn-secondary((click)='resumeOperations()', [disabled]='busy') Resume operations
+    span.ms-2 {{error}}
+ng-container(*ngIf='!locked')
+    nav.d-flex.flex-wrap.mb-3(aria-label='Network operations views')
+        button.btn.btn-sm.me-1.mb-1(*ngFor='let name of views', [class.btn-primary]='view === name', (click)='view = name; result = ""; error = ""', [disabled]='busy || (reviewing && name !== "Evidence" && name !== "Change")') {{name}}
+    p.small(*ngIf='!checkpointEnabled && !reviewing && view !== "Inventory" && view !== "Field"') In memory only. Unsaved evidence clears on lock or close. Start encrypted checkpoints in Evidence to retain it.
+    .alert.alert-danger(*ngIf='error', role='alert') {{error}}
+    .mb-2(*ngIf='view !== "Inventory" && view !== "Field"')
+        label.form-label(for='gs-operations-ticket') Change or incident ticket
+        input#gs-operations-ticket.form-control([(ngModel)]='ticket', maxlength='256', [disabled]='busy || entries.length || reviewing || !!checkpointRevision || (!!ticket && pathResults.length > 0)')
+    .mb-3(*ngIf='view === "Inventory"')
+        button.btn.btn-secondary.mb-2((click)='refreshInventory(true)', [disabled]='busy') Import inventory JSON
+        details.mb-3
+            summary File format
+            pre([textContent]="inventoryExample")
+        label.form-label NetBox installation
+        input.form-control.mb-2(type='url', placeholder='https://netbox.example.org', [(ngModel)]='endpoint', [disabled]='busy')
+        label.form-label Read-only access token
+        input.form-control.mb-2(type='password', autocomplete='off', [(ngModel)]='token', [disabled]='busy')
+        button.btn.btn-secondary.mb-3((click)='refreshInventory()', [disabled]='busy') Refresh inventory
+        label.form-label.d-block Search cached inventory
+        input.form-control.mb-2([(ngModel)]='lookup', placeholder='Name, address, site, tenant, VRF or role')
+        small.d-block(*ngIf='contextAsset') Selected from {{contextAsset}} · tenant {{contextTenant || "unspecified"}} · VRF {{contextVrf || "unspecified"}}
+        .mb-2(*ngFor='let profile of assets')
+            strong {{profile.name}}
+            span.ms-2 {{profile.options.host || "No management IP"}} · {{profile.inventory.tenant}} · {{profile.inventory.site}} · {{profile.environment || profile.inventory.environment || "Environment unknown"}}
+            button.btn.btn-sm.ms-2((click)='connect(profile)', [disabled]='profile.inventory.retired || !profile.options.host') Connect
+            small.d-block {{profile.inventory.platform}} · {{profile.inventory.role}} · peer {{profile.inventory.peer || "unknown"}} · VRF {{profile.inventory.vrf || "unspecified"}} · last seen {{profile.inventory.observed}}{{inventoryAge(profile.inventory.observed)}} {{profile.inventory.retired ? "· retired" : ""}}
+        p(*ngIf='!assets.length') No cached devices match.
+    .mb-3(*ngIf='view === "Devices" || view === "Change"')
+        label.form-label {{view === "Change" ? "Canary terminal" : "Connected terminal"}}
+        select.form-select.mb-2([(ngModel)]='selected', [disabled]='busy || !!contextSession || reviewing || (view === "Change" && entries.length > 0)')
+            option([ngValue]='null') Select a device
+            option(*ngFor='let t of terminals', [ngValue]='t') {{nameOf(t)}}
+        ng-container(*ngIf='view === "Devices"')
+            p.small Pin selected text from the connected terminal to this case. Check the selection for secrets first.
+            button.btn.btn-secondary.mb-2((click)='pinSelection()', [disabled]='busy || !selected') Pin terminal selection
+            label.form-label.d-block Network OS
+            select.form-select.mb-2([(ngModel)]='family', [disabled]='busy')
+                option IOS XE
+                option Junos
+            ng-container(*ngIf='!contextSession')
+                label.form-label Built-in read-only check
+                select.form-select.mb-2([(ngModel)]='probe', [disabled]='busy || !!teamProbe')
+                    option(*ngFor='let key of probes') {{key}}
+                ng-container(*ngIf='catalog?.probes?.length')
+                    label.form-label Signed team probes
+                    select.form-select.mb-2([(ngModel)]='teamProbe', [disabled]='busy')
+                        option(value='') Use built-in check
+                        ng-container(*ngFor='let p of catalog.probes')
+                            option(*ngIf='p.networkOS === family', [value]='p.name') {{p.name}}
+            small.d-block(*ngIf='contextAsset') {{contextAsset}} · tenant {{contextTenant || "unspecified"}} · VRF {{contextVrf || "unspecified"}}
+            pre {{commandPreview}}
+            button.btn.btn-primary((click)='collect()', [disabled]='busy || !selected || !commandPreview') Collect device state
+        ng-container(*ngIf='view === "Change"')
+            ng-container(*ngIf='!reviewing')
+                label.form-label Second terminal
+                select.form-select.mb-2([(ngModel)]='second', [disabled]='busy || entries.length')
+                    option([ngValue]='null') Canary only
+                    option(*ngFor='let t of terminals', [ngValue]='t') {{nameOf(t)}}
+                label.form-label One command per line in execution order
+                textarea.form-control.mb-2(rows='5', [(ngModel)]='commands', [disabled]='busy || entries.length')
+                label.d-block.mb-2
+                    input.form-check-input.me-2(type='checkbox', [(ngModel)]='confirmed', [disabled]='busy || entries.length')
+                    | Junos timed confirmed commit (set/delete statements only)
+                input.form-control.mb-2(*ngIf='confirmed', type='number', min='2', max='30', aria-label='Rollback window in minutes', [(ngModel)]='confirmedMinutes', [disabled]='busy || entries.length')
+                details.mb-2
+                    summary Maintenance window (optional, local time)
+                    p Each command requires an open window when specified. Allow time for verification and any recovery.
+                    label.form-label(for='gs-window-start') Start
+                    input#gs-window-start.form-control.mb-2(type='datetime-local', [(ngModel)]='maintenanceStart', [disabled]='busy || entries.length')
+                    label.form-label(for='gs-window-end') End
+                    input#gs-window-end.form-control.mb-2(type='datetime-local', [(ngModel)]='maintenanceEnd', [disabled]='busy || entries.length')
+                label.form-label Read-only precheck and postcheck
+                input.form-control.mb-2([(ngModel)]='check', placeholder='show redundancy states', [disabled]='busy || entries.length')
+                label.form-label Required text in the response
+                input.form-control.mb-2([(ngModel)]='expected', [disabled]='busy || entries.length')
+                details.my-2
+                    summary Evidence checklist
+                    p.small Optional. Use version 1 JSON with required checks before and after each device. An unknown or failed check stops the run. A checklist cannot issue commands.
+                    label.form-label Signed team checklist or local plan
+                    select.form-select([ngModel]='procedureSource', (ngModelChange)='selectProcedure($event)', [disabled]='busy || entries.length')
+                        option(value='') Local checklist
+                        option(*ngFor='let book of catalog?.runbooks', [value]='book.name') {{book.name}}
+                    textarea.form-control.my-2([(ngModel)]='procedureText', [disabled]='busy || entries.length || !!procedureSource', maxlength='32768', rows='7', aria-label='Version 1 checklist')
+                    button.btn.btn-sm.btn-secondary((click)='procedureText = procedureExample', [disabled]='busy || !!procedureSource || entries.length || !!procedureText') Load example
+                section.ops-card(*ngIf='card as review')
+                    h5 {{review.name}} · revision {{review.revision}} · {{review.phase}} · {{review.device}}
+                    p(role='status') {{countdown}}
+                    .ops-event(*ngFor='let row of review.rows')
+                        strong {{row.check.name}} · {{row.check.owner}} · {{checkEvidence(row.check,row.value,row.evidence) | uppercase}}
+                        .ops-grid
+                            label Observed value · expected {{row.expected}}
+                                input.form-control([(ngModel)]='row.value', maxlength='256')
+                            label Supporting evidence or reference
+                                input.form-control([(ngModel)]='row.evidence', maxlength='512')
+                    label.form-label.mt-3 Reviewing operator
+                    input.form-control([(ngModel)]='review.signoff', maxlength='120', aria-label='Reviewing operator')
+                    button.btn.btn-primary.me-2.mt-2((click)='finishReview(true)', [disabled]='!canApprove(review)') Approve checks
+                    button.btn.btn-secondary.mt-2((click)='finishReview(false)') Stop and record
+                button.btn.btn-primary((click)='run()', [disabled]='busy || reviewing || needsReview || entries.length || !selected') Review and run
+            button.btn.btn-secondary.ms-2((click)='resetRun()', [disabled]='busy || (!entries.length && !needsReview)') Review outcome and reset
+            div.mt-2(*ngFor='let target of runContext')
+                strong {{outcome(target.id, entries, !busy, target.timed)}} · {{target.name}}
+                small.d-block {{target.window}} · {{target.timed ? "Junos timed rollback" : "Manual recovery"}}
+            table.table.mt-3(*ngIf='entries.length')
+                thead
+                    tr
+                        th Device
+                        th Step
+                        th Result
+                tbody
+                    tr(*ngFor='let e of entries')
+                        td {{e.device}}
+                        td {{e.phase}} · {{e.command}}
+                        td {{e.state}}
+                            details
+                                summary Output
+                                pre {{e.output}}
+    .mb-3(*ngIf='view === "Path"')
+        label.form-label Destination hostname or IP
+        input.form-control.mb-2([(ngModel)]='destination')
+        label.form-label Service port
+        input.form-control.mb-2(type='number', min='1', max='65535', [(ngModel)]='port')
+        label.d-block.mb-2
+            input.form-check-input.me-2(type='checkbox', [(ngModel)]='tls')
+            | Validate TLS
+        label.form-label Compare workstation with Linux bastion
+        select.form-select.mb-2([(ngModel)]='bastion')
+            option([ngValue]='null') Workstation only
+            ng-container(*ngFor='let t of terminals')
+                option(*ngIf='t.profile.type === "ssh"', [ngValue]='t') {{nameOf(t)}}
+        label.form-label(*ngIf='bastion') Bastion VRF (optional)
+        input.form-control.mb-2(*ngIf='bastion', [(ngModel)]='vrf')
+        .ops-grid
+            label Address selection
+                select.form-select([(ngModel)]='peerMode', [disabled]='busy')
+                    option(value='auto') Automatic
+                    option(value='all') IPv4 and IPv6
+                    option(value='ipv4') IPv4 only
+                    option(value='ipv6') IPv6 only
+            label Rounds
+                select.form-select([(ngModel)]='rounds', [disabled]='busy')
+                    option(*ngFor='let n of [1,2,3]', [ngValue]='n') {{n}}
+        p.small.my-2 One service per case. Up to four resolved addresses per location and round. Older imports without attempt IDs are uncorrelated.
+        button.btn.btn-primary((click)='probePath()', [disabled]='busy') Run path investigation
+        button.btn.btn-secondary.ms-2(*ngIf='pathAbort', (click)='pathAbort.abort()') Stop
+        .table-responsive.mt-3(*ngIf='attempts.length')
+            table.table
+                thead
+                    tr
+                        th Location / time
+                        th Peer
+                        th DNS
+                        th Route
+                        th TCP
+                        th TLS
+                        th Elapsed
+                tbody
+                    tr(*ngFor='let row of attempts')
+                        td {{row.vantage}} · {{row.tenant}} · {{row.vrf}}
+                            small.d-block {{row.time}} · {{row.current ? "Latest" : "Earlier"}} · {{row.correlation}}
+                        td {{row.peer}} · {{row.family}}
+                            small.d-block From {{row.source}}
+                        td {{row.dns}}
+                        td {{row.route}} · {{row.interface}} → {{row.nextHop}}
+                        td {{row.tcp}}
+                        td {{row.tls}}
+                            small.d-block SNI {{row.sni}}
+                        td {{row.elapsedMs == null ? "Unknown" : row.elapsedMs + " ms"}}
+        p.small(*ngIf='pathResults.length') Durations include tool and transport overhead. Missing evidence remains unknown.
+        ul.mt-2(*ngIf='pathSummary.length', aria-label='Path findings')
+            li(*ngFor='let finding of pathSummary') {{finding}}
+        div.mt-2(*ngFor='let observation of pathResults')
+            strong {{observation.vantage}} · {{observation.test}} · {{observation.time}}
+            small.d-block {{observation.status}} · {{observation.destination || "Unspecified endpoint"}} {{observation.port || ""}} · {{observation.elapsedMs == null ? "Time unknown" : observation.elapsedMs + " ms"}}
+            small.d-block(*ngIf='observation.source || observation.peer') Source {{observation.source || "unknown"}} → {{observation.peer || "unknown"}}
+            small.d-block(*ngIf='observation.test === "Route"') Interface {{observation.interface || "unknown"}} · VRF {{observation.vrf || "unknown"}} · Next hop {{observation.nextHop || "unknown"}}
+            small.d-block(*ngIf='observation.test === "Address resolution"') Resolver {{observation.resolver || "unknown"}}
+            small.d-block(*ngIf='observation.sni') SNI {{observation.sni}}
+            pre {{observation.output}}
+        details.mt-3
+            summary Compare a VPN or offline report
+            p Supply an array of observations for one service. Use Address resolution, Route, TCP or TLS with observed or unresolved status. Include IP answers separated by spaces, the resolver when known, and SNI for TLS when available.
+            pre([textContent]='offlineExample')
+            textarea.form-control.mb-2([(ngModel)]='offline', maxlength='262144', rows='4', aria-label='Offline observations')
+            button.btn.btn-secondary((click)='attachReport()', [disabled]='busy || !offline.trim()') Add to timeline
+        details.mt-3(*ngIf='pathResults.length')
+            summary Attach device-side evidence
+            label.form-label.mt-2 Evidence source
+            select.form-select([(ngModel)]='selected', [disabled]='busy')
+                option([ngValue]='null') Select a device session
+                option(*ngFor='let t of terminals', [ngValue]='t') {{nameOf(t)}}
+            label.form-label.mt-2 Observation
+            select.form-select([(ngModel)]='pathEvidenceKind')
+                option Firewall rule hits
+                option NAT translations
+                option Interface counters
+            label.form-label.mt-2 Device output
+            textarea.form-control([(ngModel)]='pathEvidence', rows='4', maxlength='65536')
+            button.btn.btn-secondary.mt-2((click)='attachPathEvidence()', [disabled]='busy || !selected || !pathEvidence.trim()') Attach to encrypted case
+    .mb-3(*ngIf='view === "Cryptography" && fleet as coverage')
+        button.btn.btn-primary.mb-2((click)='observeFleet()', [disabled]='busy') Record open SSH connections
+        p {{coverage.current}} of {{coverage.total}} active saved SSH targets have recent PQ exchange evidence on every observed hop.
+        small.d-block.mb-2 Counts require a matching destination, handshakes within 30 days, current trust and no due exception. Refresh inventory after 7 days. Key exchange alone does not establish PQ authentication.
+        label.form-label.d-block Exception owner
+        input.form-control.mb-2([(ngModel)]='exceptionOwner')
+        label.form-label Exception expiry (local time)
+        input.form-control.mb-2(type='datetime-local', [(ngModel)]='exceptionUntil')
+        .mb-2(*ngFor='let row of config.store.power.operations.observations')
+            strong {{row.name}} · {{coverage.statuses.get(row)}} · {{row.observed}}
+            div(*ngFor='let hop of row.hops')
+                | {{hop.host}} · handshake {{hop.handshake || "unknown"}} · {{hop.exchangeState || "unknown"}} · {{hop.exchange}} · {{hop.signature}} · key {{hop.hostKey || "unknown"}} · {{hop.trust}} · {{hop.authentication}} · ciphers {{hop.cipher}} / {{hop.reverseCipher || "unknown"}} {{hop.externalProxy ? "· external proxy unobserved" : ""}}
+                small.d-block(*ngIf='hop.fingerprint') {{hop.fingerprint}} {{hop.certificateExpiry ? "· certificate expiry " + hop.certificateExpiry : ""}}
+            small.d-block(*ngIf='config.store.power.operations.exceptions[row.id] as exception') Local exception note · {{exception.owner}} · expires {{exception.expiry}}
+            button.btn.btn-sm.btn-secondary((click)='saveException(row.id)', [disabled]='busy || !exceptionOwner || !exceptionUntil') Record exception note
+        p(*ngIf='!config.store.power.operations.observations.length') No recorded handshakes.
+        p(*ngIf='coverage.missing.length') Unobserved SSH targets · {{coverage.missing.join(", ")}}
+    .mb-3(*ngIf='view === "Field"')
+        details.mb-3
+            summary Protocol troubleshooting
+            p.mt-2 Review redacted observations from one device, routing context and time window. Paste only the relevant lines. Manual comparisons use the exact wording in each prompt.
+            label.form-label.d-block
+                | Protocol
+                select.form-select([ngModel]='protocolName', (ngModelChange)='protocolName = $event; protocolInputs = {}', [disabled]='busy')
+                    option(*ngFor='let protocol of protocolNames', [ngValue]='protocol') {{protocol}}
+            ng-container(*ngIf='protocolGuide as review')
+                p(role='status') {{review.status | uppercase}} · {{review.next}}
+                div.mb-3(*ngFor='let question of protocolSteps(protocolName); let i = index')
+                    label.form-label.d-block
+                        strong {{i + 1}}. {{question.title}}
+                        small.d-block {{question.prompt}}
+                        textarea.form-control.mt-1(rows='2', maxlength='8192', autocomplete='off', spellcheck='false', [(ngModel)]='protocolInputs[question.id]', [disabled]='busy')
+                    small.d-block {{review.steps[i].status | uppercase}} · {{review.steps[i].reason}}
+            button.btn.btn-sm.btn-secondary(type='button', (click)='protocolInputs = {}', [disabled]='busy') Clear evidence
+            p.small.mt-2 The guide checks only the supplied observations. It sends no commands. Changing protocols clears the inputs.
+        h5 Diagnostic reference · v1
+        p Manual preview only. Verify platform, software version, routing table and CLI mode on the device before use.
+        select.form-select.mb-2([(ngModel)]='pack', (ngModelChange)='parseOutput()', aria-label='Platform')
+            option(*ngFor='let name of packNames') {{name}}
+        select.form-select.mb-2([(ngModel)]='packCheck', (ngModelChange)='parseOutput()', aria-label='Check')
+            option(value='interfaces') Interfaces
+            option(value='route') IPv4 route
+            option(value='peers') Local neighbors
+        input.form-control.mb-2(*ngIf='packCheck === "route"', [(ngModel)]='packAddress', placeholder='IPv4 address')
+        pre {{packPreview || "Enter a valid IPv4 address or consult the device reference."}}
+        textarea.form-control.mb-2([(ngModel)]='packText', (ngModelChange)='parseOutput()', rows='5', maxlength='65536', aria-label='Redacted diagnostic output', placeholder='Paste redacted output from the displayed check for local analysis')
+        p(*ngIf='packText && !fieldRows.length') No recognized rows. Check the format and review the original output manually.
+        div.mb-3(*ngIf='fieldRows.length')
+            small Recognized {{fieldRows.length}} rows (up to 1,000). Other layouts may be omitted. Verify against the transcript.
+            input.form-control.my-2([(ngModel)]='fieldFilter', placeholder='Filter by IP, interface, MAC, state or peer', aria-label='Filter parsed evidence')
+            .table-responsive(style='max-height: 18rem')
+                table.table.table-sm
+                    thead
+                        tr
+                            th {{packCheck === "route" ? "Destination" : packCheck === "interfaces" ? "Interface" : "Local port or IP"}}
+                            th {{packCheck === "route" ? "Next hop" : packCheck === "interfaces" ? "State" : "Peer or MAC"}}
+                            th Detail
+                    tbody
+                        tr(*ngFor='let r of filteredRows')
+                            td {{r.subject}}
+                            td {{r.value}}
+                            td {{r.detail}}
+        details.mb-2(*ngFor='let book of catalog?.runbooks')
+            summary Signed runbook · {{book.name}}
+            pre {{book.text}}
+        details.mb-2(*ngFor='let pack of catalog?.devices')
+            summary Signed device pack · {{pack.name}} · {{pack.networkOS}}
+            p {{pack.probes.join(", ")}}
+        label.form-label Local runbook
+        textarea.form-control.mb-2(rows='12', [(ngModel)]='config.store.power.operations.offlineRunbook', placeholder='Maintenance procedure and recovery steps. Keep credentials in the vault.')
+        button.btn.btn-secondary((click)='config.save()') Save offline runbook
+    section(*ngIf='view === "Analysis"')
+        .ops-card
+            h5 Offline evidence
+            p.mb-1 Use normalized JSON or CSV from your approved exports. Original rows stay local. Pin reviewed input to retain it in the case.
+            details.mb-2
+                summary Version 1 fields and example
+                p.small Required fields are version, kind, time with zone, tenant, vrf and device. Set uncertaintyMs for clock error. Supported kinds include firewall, nat, return, vpn, dns, authentication, endpoint, interface, routing, neighbor and service.
+                code {{fieldNames}}
+                pre {{sample}}
+                button.btn.btn-sm.btn-secondary((click)='inputText = sample; discardPreview()', [disabled]='busy || !!inputText') Load example
+            textarea.form-control.mb-2(rows='5', [(ngModel)]='inputText', (ngModelChange)='discardPreview()', [disabled]='busy', maxlength='1048576', placeholder='Paste version 1 JSON or CSV', aria-label='Event source')
+            button.btn.btn-primary.me-2((click)='parseEvents()', [disabled]='busy || !inputText.trim()') Analyze
+            button.btn.btn-secondary.me-2((click)='parseEvents(true)', [disabled]='busy') Open file
+            button.btn.btn-secondary((click)='inputText = ""; discardPreview()', [disabled]='busy') Clear
+            ng-container(*ngIf='observed as report')
+                p.small.my-2 {{report.rows.length}} accepted · {{report.issues.length}} unsupported · SHA-256 {{report.digest}}
+                details(*ngIf='report.issues.length')
+                    summary Review unsupported records
+                    div(*ngFor='let issue of report.issues') {{issue}}
+                button.btn.btn-secondary((click)='pinAnalysis("Event source", report.source)', [disabled]='busy || !report.rows.length') Pin source to case
+        ng-container(*ngIf='observed')
+            .ops-card(*ngIf='outbound.length')
+                h5 Firewall and NAT
+                .ops-grid
+                    label Outbound record
+                        select.form-select([(ngModel)]='flowIndex')
+                            option(*ngFor='let event of outbound', [ngValue]='event.index') Record {{event.index}} · {{event.device}} · {{event.tenant}} / {{event.vrf}} · {{event.utc}}
+                    label Time window in seconds
+                        input.form-control(type='number', min='1', max='3600', [(ngModel)]='period')
+                ng-container(*ngIf='flow as f')
+                    .ops-flow
+                        strong {{f.original}}
+                        span {{f.translated}}
+                        strong {{f.reply}}
+                    p Source records · {{f.refs.join(", ")}}
+                    details.mb-2(*ngIf='packets as capture')
+                        summary {{selectedPackets.length}} capture candidates by endpoint and time
+                        p.small Check capture scope, interface, clocks and VLAN manually. Overlapping intervals do not establish a shared session.
+                        div(*ngFor='let packet of selectedPackets.slice(0,100)') {{packet.interface}} · {{packet.vlan || "VLAN unknown"}} · {{packet.source}} [{{packet.sourcePort}}] → {{packet.destination}} [{{packet.destinationPort}}] · {{packet.first}} – {{packet.last}}
+                    p(*ngFor='let rule of f.policy') {{rule}}
+                    small Same tenant, routing context, protocol and endpoints. Matching records are observations only. No return log does not prove a drop.
+            .ops-card(*ngIf='health.length')
+                h5 Interface, service and routing changes
+                p.small Compare consecutive samples. Unknown intervals, resets and missing values stay unresolved.
+                .table-responsive
+                    table.table
+                        thead
+                            tr
+                                th Target
+                                th Records
+                                th Interval
+                                th Change
+                        tbody
+                            tr(*ngFor='let stat of health.slice(0,200)')
+                                td {{stat.label}}
+                                td {{stat.samples}}
+                                td {{stat.interval}}
+                                td {{stat.summary}}
+                small Showing up to 200 samples
+            .ops-card(*ngIf='links.length')
+                h5 Observed neighbors
+                p.small Select a link to find its source in the timeline. Only reported adjacencies appear.
+                button.ops-link(*ngFor='let link of links.slice(0,100)', (click)='eventFilter = link.left.split(" · ")[0]')
+                    strong {{link.left}}
+                    span {{link.via}} · Record {{link.index}}
+                    strong {{link.right}}
+            .ops-card
+                h5 Security timeline
+                input.form-control.mb-2([(ngModel)]='eventFilter', placeholder='Filter by device, user, address, zone, rule or state', aria-label='Filter events')
+                p.small Chronological preview · first 200 matching events. Inspect a row for original fields and record digest. A VPN lease is evidence of assignment only.
+                details.ops-event(*ngFor='let row of visibleEvents')
+                    summary Record {{row.index}} · {{row.utc}} ±{{row.skew}} ms · {{row.kind}} · {{row.device}} · {{row.tenant}} / {{row.vrf}} · {{row.attribution}}
+                    pre {{row.raw | json}}
+                    small {{row.hash}}
+        .ops-card
+            h5 Configuration changes
+            p.small Compare approved baseline text with current evidence. Check device identity and scope. Inspect unsupported lines manually.
+            .ops-grid
+                label Approved baseline
+                    textarea.form-control(rows='6', maxlength='262144', [(ngModel)]='baseline', (ngModelChange)='drift = intendedLines = ""')
+                label Current state
+                    textarea.form-control(rows='6', maxlength='262144', [(ngModel)]='candidate', (ngModelChange)='drift = intendedLines = ""')
+            label.form-label.mt-2 Intended change numbers from this comparison
+            input.form-control([(ngModel)]='intendedLines', (ngModelChange)='drift = ""', maxlength='2048', placeholder='Optional, e.g. 1, 4, 8')
+            button.btn.btn-primary.mt-2.me-2((click)='reviewDrift()', [disabled]='busy || !baseline.trim() || !candidate.trim()') Compare configurations
+            button.btn.btn-secondary.mt-2(*ngIf='drift', (click)='pinAnalysis("Configuration review", drift)', [disabled]='busy') Pin summary
+            pre(*ngIf='drift') {{drift}}
+    .mb-3(*ngIf='view === "Evidence"')
+        section.ops-card
+            h5 Incident workspace
+            p.small Save an encrypted checkpoint by ticket. Automatic checkpoints cover new device and path observations and change steps. Save edits to notes explicitly. Checkpoints stay on this workstation until deleted.
+            .d-flex.flex-wrap.gap-2.mb-2
+                button.btn.btn-primary((click)='saveCase()', [disabled]='busy || reviewing || !ticket.trim()') {{checkpointEnabled ? 'Save checkpoint' : 'Start encrypted checkpoints'}}
+                button.btn.btn-secondary((click)='listCases()', [disabled]='busy') Browse checkpoints
+                button.btn.btn-secondary((click)='openCase()', [disabled]='busy || hasEvidence || needsReview') Open encrypted case
+                button.btn.btn-secondary((click)='closeCase()', [disabled]='busy || needsReview || entries.length > 0') Close case
+                button.btn.btn-secondary(*ngIf='checkpointRevision', (click)='closeCase(true)', [disabled]='busy || needsReview || entries.length > 0') Delete checkpoint
+            p.small(*ngIf='checkpointStatus', role='status') {{checkpointStatus}}
+            .mb-2(*ngFor='let item of checkpointList')
+                button.btn.btn-sm.btn-secondary((click)='openCase(item.ticket)', [disabled]='busy || hasEvidence || needsReview') Review {{item.ticket}} · {{item.updated}}
+            .alert.alert-info(*ngIf='reviewing')
+                | Review only. No commands are restored to the input line. Reconcile any change before continuing.
+                button.btn.btn-sm.btn-secondary.ms-2((click)='continueCase()', [disabled]='busy || needsReview || entries.length > 0') Continue investigation
+            label.form-label Assigned engineer
+            input.form-control.mb-2([(ngModel)]='owner', maxlength='512', [disabled]='reviewing || busy')
+            label.form-label Next action
+            input.form-control.mb-2([(ngModel)]='nextAction', maxlength='1024', [disabled]='reviewing || busy')
+            details.my-2(*ngIf='snapshots.length || pathResults.length || entries.length || analyses.length || attachments.length', open)
+                summary Evidence timeline
+                input.form-control.my-2([(ngModel)]='caseFilter', (ngModelChange)='caseLimit = 100', maxlength='100', placeholder='Filter by device, event label or time', aria-label='Filter case timeline')
+                details.ops-event(*ngFor='let event of caseEvents; trackBy: trackEvent')
+                    summary {{event.time}} · {{event.label}}
+                    pre {{event.text}}
+                    button.btn.btn-sm.btn-secondary(*ngIf='event.reload && !reviewing', [disabled]='busy || !!inputText', (click)='restoreSource(event.text)') Load in Analysis
+                button.btn.btn-sm.btn-secondary(*ngIf='caseEvents.length === caseLimit', (click)='caseLimit = caseLimit + 100') Show more
+        h5 Incident notes
+        textarea.form-control.mb-2([(ngModel)]='caseNotes', [disabled]='reviewing || busy', maxlength='16384', rows='4', placeholder='Saved in the encrypted case. The receipt contains only the note digest.')
+        details.mb-2(*ngIf='receiptPreview')
+            summary Last receipt preview
+            pre {{receiptPreview}}
+        section.ops-card
+            h5 Shift handoff
+            p.small Write a shareable brief. Private notes and raw evidence stay out. Review aliases and text for sensitive data before sharing. Automatic filtering can miss identifiers.
+            .ops-grid
+                label Impact
+                    input.form-control([(ngModel)]='handoff.impact', maxlength='512', (ngModelChange)='handoffText = ""')
+                label Verified facts
+                    input.form-control([(ngModel)]='handoff.facts', maxlength='512', (ngModelChange)='handoffText = ""')
+                label Unresolved questions
+                    input.form-control([(ngModel)]='handoff.unresolved', maxlength='512', (ngModelChange)='handoffText = ""')
+                label Next action
+                    input.form-control([(ngModel)]='handoff.nextAction', maxlength='512', (ngModelChange)='handoffText = ""')
+                label Owner alias source
+                    input.form-control([(ngModel)]='handoff.owner', maxlength='512', (ngModelChange)='handoffText = ""')
+            .d-flex.flex-wrap.gap-3.my-2
+                label
+                    input.me-1(type='checkbox', [(ngModel)]='handoff.includePaths', (ngModelChange)='handoffText = ""')
+                    | Paths
+                label
+                    input.me-1(type='checkbox', [(ngModel)]='handoff.includeChanges', (ngModelChange)='handoffText = ""')
+                    | Change results
+                label
+                    input.me-1(type='checkbox', [(ngModel)]='handoff.includeAttachments', (ngModelChange)='handoffText = ""')
+                    | Attachments
+                label
+                    input.me-1(type='checkbox', [(ngModel)]='handoff.includeSnapshots', (ngModelChange)='handoffText = ""')
+                    | Snapshots
+            button.btn.btn-primary.me-2((click)='previewBrief()', [disabled]='busy') Preview handoff
+            ng-container(*ngIf='handoffText')
+                pre {{handoffText}}
+                button.btn.btn-secondary.me-2((click)='exportBrief("ticket")', [disabled]='busy') Save ticket text
+                button.btn.btn-secondary((click)='exportBrief("siem")', [disabled]='busy') Save signed NDJSON
+            details.mt-3
+                summary Check an original attachment
+                input.form-control.my-2([(ngModel)]='attachmentHash', placeholder='SHA-256 from a trusted receipt', maxlength='64', aria-label='Trusted attachment SHA-256')
+                button.btn.btn-secondary((click)='checkAttachment()', [disabled]='busy || attachmentHash.length !== 64') Compare file
+        h5 Recording replay
+        label.form-label Playback speed
+        select.form-select.mb-2([(ngModel)]='replaySpeed', [disabled]='replayActive')
+            option(*ngFor='let speed of [1,2,4,8]', [ngValue]='speed') {{speed}}×
+        label.d-block.mb-2
+            input.form-check-input.me-2(type='checkbox', [(ngModel)]='replayReveal', [disabled]='replayActive')
+            | Reveal original output. It may contain credentials.
+        button.btn.btn-secondary((click)='playRecording()', [disabled]='busy || replayActive') Open timed recording…
+        button.btn.btn-secondary.ms-2((click)='stopReplay()', [disabled]='!replayStatus') Stop and clear
+        p(role='status') {{replayStatus}}
+        pre(*ngIf='replayText') {{replayText}}
+        button.btn.btn-primary.me-2.mb-2((click)='exportRaw()', [disabled]='busy || (!entries.length && !lastCaptureTime && !pathResults.length && !caseNotes && !attachments.length && !snapshots.length && !analyses.length)') Save encrypted case
+        button.btn.btn-secondary.me-2.mb-2((click)='exportReceipt()', [disabled]='busy || (!entries.length && !lastCaptureTime && !pathResults.length && !caseNotes && !attachments.length && !snapshots.length && !analyses.length)') Save signed receipt without commands or output
+        button.btn.btn-secondary.me-2.mb-2((click)='verifyReceipt()', [disabled]='busy') Verify receipt
+        button.btn.btn-secondary.me-2.mb-2((click)='importCapture()', [disabled]='busy || reviewing') Inspect and encrypt PCAP or PCAPNG
+        .ops-card(*ngIf='packets as packet')
+            h5 {{packet.format}} · {{packet.frames}} frames
+            p {{packet.truncated}} truncated · {{packet.unsupported}} unsupported · {{packet.flows.length}} flow summaries
+            p(*ngFor='let warning of packet.warnings') {{warning}}
+            p(*ngFor='let nic of packet.interfaces') {{nic.name}} · {{nic.frames}} frames · {{nic.clock}} · {{nic.first || "unknown"}} — {{nic.last || "unknown"}}
+            input.form-control.mb-2([(ngModel)]='packetQuery', placeholder='Filter by IP, port, interface or protocol', aria-label='Filter packet flows')
+            small First 150 matching summaries. Missing replies may reflect capture placement or packet loss.
+            .ops-event(*ngFor='let row of packetFlows')
+                strong {{row.interface}} · {{row.protocol}} · {{row.source}} [{{row.sourcePort}}] → {{row.destination}} [{{row.destinationPort}}]
+                small.d-block {{row.frames}} frames · {{row.bytes}} bytes · {{row.first || "unknown"}} — {{row.last || "unknown"}} · {{row.reverseSeen ? "Reverse seen" : "Reverse unknown"}}
+        div(*ngFor='let attachment of attachments') {{attachment.device}} · {{attachment.frames}} frames · {{attachment.first}} — {{attachment.last}} UTC · SHA-256 {{attachment.sha256}}
+        details.mt-3(*ngIf='!reviewing')
+            summary Capture from a Linux SSH host
+            label.form-label.mt-2 Linux capture host
+            select.form-select([(ngModel)]='bastion', [disabled]='busy')
+                option([ngValue]='null') Select an open session
+                ng-container(*ngFor='let t of terminals')
+                    option(*ngIf='t.profile.type === "ssh"', [ngValue]='t') {{nameOf(t)}}
+            label.form-label Interface
+            input.form-control([(ngModel)]='captureInterface', placeholder='eth0', [disabled]='busy')
+            label.form-label Peer IP and TCP port
+            input.form-control([(ngModel)]='captureIP', placeholder='192.0.2.1', [disabled]='busy')
+            input.form-control(type='number', [(ngModel)]='capturePort', [disabled]='busy', aria-label='TCP port')
+            label.form-label Duration in seconds
+            input.form-control(type='number', min='1', max='120', [(ngModel)]='captureSeconds', [disabled]='busy')
+            label.form-label Capture byte limit
+            input.form-control(type='number', min='65536', max='16777216', [(ngModel)]='captureBytes', [disabled]='busy')
+            button.btn.btn-secondary.mt-2((click)='recordCapture()', [disabled]='busy || !bastion') Review capture
+            button.btn.btn-secondary.mt-2.ms-2(*ngIf='captureStop', (click)='captureStop.abort()') Stop capture
+    pre(*ngIf='result') {{result}}

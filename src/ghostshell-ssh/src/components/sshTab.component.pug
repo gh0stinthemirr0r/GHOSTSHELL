@@ -1,0 +1,66 @@
+terminal-toolbar([tab]='this')
+    i.fas.fa-xs.fa-circle.text-success.me-2(*ngIf='session && session.open')
+    i.fas.fa-xs.fa-circle.text-danger.me-2(*ngIf='!session || !session.open')
+    .d-flex.align-items-center.me-auto
+        strong(
+            style='user-select: text; cursor: text;'
+            onclick='event.stopPropagation()'
+        ) {{profile.options.user}}@{{profile.options.host}}:{{profile.options.port}}
+        //- what the handshake negotiated, not what the policy offered
+        button.btn.btn-sm.btn-link.ms-2.p-0.connection-security(
+            *ngIf='connectionBadge as badge',
+            [title]='connectionTooltip',
+            [attr.aria-label]='badge.label + ". Connection security details"',
+            (click)='showConnectionSecurity(); $event.stopPropagation()'
+        )
+            span.badge([ngClass]='"text-bg-" + badge.tone') {{badge.label}}
+
+    .me-2(
+        ngbDropdown,
+        container='body',
+        *ngIf='session && !session.supportsWorkingDirectory()',
+        placement='bottom-right bottom-left bottom'
+    )
+        button.btn.btn-sm.btn-link(ngbDropdownToggle)
+            i.far.fa-lightbulb.text-primary
+        .bg-dark(ngbDropdownMenu)
+            a.d-flex.align-items-center(ngbDropdownItem, (click)='platform.openExternal("https://tabby.sh/go/cwd-detection")')
+                .me-auto
+                    strong(translate) Working directory detection
+                    div(translate) Learn how to allow GhostShell to detect remote shell's working directory.
+                i.fas.fa-arrow-right.ms-4
+
+    button.btn.btn-sm.btn-link.me-2((click)='reconnect()')
+        i.fas.fa-redo
+        span(translate) Reconnect
+
+    button.btn.btn-sm.btn-link.me-2((click)='openSFTP()', *ngIf='session && session.open')
+        i.far.fa-folder-open
+        span SFTP
+
+    button.btn.btn-sm.btn-link(
+        *ngIf='session && session.open && hostApp.platform !== Platform.Web',
+        (click)='showPortForwarding()'
+    )
+        i.fas.fa-plug
+        span(translate) Ports
+
+
+sftp-panel.bg-dark(
+    @panelSlide,
+    [@.disabled]='!config.store.accessibility.animations',
+    [(path)]='sftpPath',
+    *ngIf='sftpPanelVisible && sshSession',
+    (click)='$event.stopPropagation()',
+    [session]='sshSession!',
+    [cwdDetectionAvailable]='session?.supportsWorkingDirectory() ?? false',
+    (closed)='sftpPanelVisible = false'
+)
+
+keyboard-interactive-auth-panel.bg-dark(
+    *ngIf='activeKIPrompt',
+    [prompt]='activeKIPrompt',
+    [profile]='profile',
+    (click)='$event.stopPropagation()',
+    (done)='activeKIPrompt = null; frontend?.focus()'
+)

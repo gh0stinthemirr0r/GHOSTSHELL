@@ -1,0 +1,21 @@
+{
+  "name": "ghostshell-ghostline",
+  "version": "0.4.0-preview.2",
+  "description": "GhostLine: first-party line editor for cmd.exe (completion, shared history, autosuggestions, highlighting) for GHOSTSHELL",
+  "keywords": [
+    "ghostshell-builtin-plugin"
+  ],
+  "main": "dist/index.js",
+  "typings": "typings/index.d.ts",
+  "scripts": {
+    "build": "webpack --progress --color --display-modules",
+    "watch": "webpack --progress --color --watch"
+  },
+  "files": [
+    "dist",
+    "typings"
+  ],
+  "author": "GHOSTSHELL contributors",
+  "license": "MIT",
+  "devDependencies": {}
+}

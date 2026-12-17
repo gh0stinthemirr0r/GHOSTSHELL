@@ -1,0 +1,21 @@
+{
+  "name": "russh",
+  "version": "0.2.0-ghostshell.1",
+  "description": "GHOSTSHELL's build of the russh N-API binding: russh 0.65.1 with post-quantum key exchange and host keys",
+  "main": "lib/index.js",
+  "license": "Apache-2.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "build:debug": "node build.mjs --debug"
+  },
+  "peerDependencies": {
+    "rxjs": "^7"
+  },
+  "ghostshell": {
+    "upstream": "https://github.com/Eugeny/russh-napi at 4b226eaa3f12ca4f5435ee73a295f1c58e0a9ad1 (npm russh 0.1.38)",
+    "russh": "0.65.1 (vendor/russh)",
+    "sshKey": "0.7.0-rc.11 (vendor/ssh-key)",
+    "platforms": ["win32-x64-msvc"]
+  }
+}

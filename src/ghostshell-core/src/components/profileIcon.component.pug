@@ -1,0 +1,6 @@
+i.icon(
+    class='fa-fw {{iconClass}}',
+    [style.color]='color',
+    *ngIf='!image'
+)
+img.icon(*ngIf='image', [src]='image', alt='', draggable='false')

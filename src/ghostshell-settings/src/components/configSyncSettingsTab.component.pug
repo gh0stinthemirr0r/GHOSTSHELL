@@ -1,0 +1,163 @@
+h3.mb-3(translate) Config sync
+.alert.alert-info Settings are signed and encrypted for devices enrolled with the same GhostVault identity. Profiles, groups, appearance and hotkeys can sync. Credentials and vault data stay on each device.
+p(*ngIf='configSync.status', role='status') {{configSync.status}}
+
+ul.nav-tabs(ngbNav, #nav='ngbNav')
+    li(ngbNavItem)
+        a(ngbNavLink, translate) Sync
+        ng-template(ngbNavContent)
+            .form-line
+                .header
+                    .title(translate) Sync host
+
+                .input-group.w-50
+                    input.form-control(
+                        type='text',
+                        [(ngModel)]='config.store.configSync.host',
+                        (keydown.enter)='config.save()',
+                    )
+                    button.btn.btn-secondary(
+                        *ngIf='config.store.configSync.host',
+                        (click)='openSyncHost()'
+                    )
+                        i.fas.fa-external-link-alt
+
+            .form-line(*ngIf='config.store.configSync.host')
+                .header
+                    .title(translate) Secret sync token
+                    .description(translate) Get it from the GhostShell Web settings window
+
+                .input-group
+                    input.form-control(
+                        type='password',
+                        [(ngModel)]='token',
+                        placeholder='Enter a new token',
+                        (keydown.enter)='saveToken()'
+                    )
+                    button.btn.btn-secondary((click)='saveToken()', [disabled]='!token') Save token
+                    button.btn.btn-secondary(*ngIf='configSync.hasCredential()', (click)='configSync.saveToken(""); connectionSuccessful = null; configs = null') Forget token
+                    .input-group-text(*ngIf='configSync.hasCredential()')
+                        i.fas.fa-fw.fa-circle-notch.fa-spin.text-warning(*ngIf='connectionSuccessful === null')
+                        i.fas.fa-fw.fa-check.text-success(*ngIf='connectionSuccessful')
+                        i.fas.fa-fw.fa-exclamation-triangle.text-danger(*ngIf='connectionSuccessful === false')
+
+            .alert.alert-info.d-flex.align-items-center
+                .me-auto
+                    span(translate) Config sync requires an instance of the GhostShell Web service.
+                    a.ml-1((click)='openGhostShellWebInfo()', href='#', translate) Learn more
+
+            ng-container
+                .alert.alert-danger(*ngIf='connectionSuccessful === false')
+                    i.fas.fa-exclamation-triangle
+                    span.ms-2(translate='Connection failed: {error}', [translateParams]='{error: connectionError}')
+
+            ng-container(*ngIf='connectionSuccessful')
+                .form-line
+                    .header
+                        .title(translate) Configs
+
+                div(*ngIf='configs === null')
+                    i.fas.fa-fw.fa-circle-notch.fa-spin
+                    span.ms-2(translate) Loading configs...
+
+                ng-container(*ngIf='configs !== null')
+                    .list-group.list-group-light
+                        .list-group-item.d-flex.align-items-center(
+                            *ngFor='let cfg of configs',
+                            [class.active]='isActiveConfig(cfg)',
+                        )
+                            i.fas.fa-fw.text-success([class.fa-check]='isActiveConfig(cfg)')
+                            i.fas.fa-fw.fa-file
+                            .ms-2.d-flex.flex-column.align-items-start
+                                div {{cfg.name}}
+                                small.text-muted(
+                                    translate='Modified on {date}',
+                                    [translateParams]='{date: cfg.modified_at|tabbyDate}'
+                                )
+                            .me-auto
+                            button.btn.btn-link.ms-1(
+                                (click)='uploadAndSync(cfg)',
+                                [class.hover-reveal]='!isActiveConfig(cfg)'
+                            )
+                                i.fas.fa-arrow-up
+                                span.ms-2(*ngIf='isActiveConfig(cfg)', translate) Upload
+                                span.ms-2(*ngIf='!isActiveConfig(cfg)', translate) Replace
+                            button.btn.btn-link.ms-1(
+                                (click)='downloadAndSync(cfg)',
+                                [class.hover-reveal]='!isActiveConfig(cfg)'
+                            )
+                                i.fas.fa-arrow-down
+                                span.ms-2(translate) Download
+                            button.btn.btn-link.ms-1(
+                                (click)='delete(cfg)',
+                                [class.hover-reveal]='!isActiveConfig(cfg)'
+                            )
+                                i.fas.fa-trash
+                                span.ms-2(translate) Delete
+                        a.list-group-item.list-group-item-action.d-flex.align-items-center(
+                            href='#',
+                            (click)='uploadAsNew()'
+                        )
+                            i.fas.fa-fw
+                            i.fas.fa-fw.fa-cloud-upload-alt
+                            .ms-2(translate) Upload as a new config
+
+            ng-container(*ngIf='hasMatchingRemoteConfig()')
+                .form-line
+                    .header
+                        .title(translate) Sync automatically
+                        .description Publish local changes while GhostVault is unlocked. Incoming revisions are held for review.
+
+                    toggle(
+                        [(ngModel)]='config.store.configSync.auto',
+                        (ngModelChange)='config.save()',
+                    )
+
+    li(ngbNavItem)
+        a(ngbNavLink) Team catalogs
+        ng-template(ngbNavContent)
+            p Enter the GhostVault publisher fingerprint supplied by your administrator. A verified catalog can supply SSH destinations, device packs, probes and runbooks for seven days from signing.
+            .form-line
+                label(for='catalog-publisher') Trusted publisher fingerprint
+                input#catalog-publisher.form-control.w-50(type='text', [(ngModel)]='publisher', spellcheck='false')
+            .form-line
+                label(for='catalog-url') HTTPS catalog URL
+                input#catalog-url.form-control.w-50(type='url', [(ngModel)]='catalogURL', spellcheck='false')
+            .form-line
+                button.btn.btn-secondary((click)='reviewCatalog(true)', [disabled]='!catalogURL || !publisher') Fetch and review
+                button.btn.btn-secondary((click)='reviewCatalog(false)', [disabled]='!publisher') Review signed file…
+            .card.card-body.mb-3(*ngIf='pendingCatalog as pending')
+                h4 Review {{pending.envelope.document.name}}, revision {{pending.envelope.document.revision}}
+                p Verified publisher {{pending.pin}}. Valid until {{pending.envelope.document.expires}}.
+                pre.overflow-auto(style='max-height: 20rem; white-space: pre-wrap') {{pending.changes.join("\n") || "No content changes."}}
+                .d-flex.gap-2
+                    button.btn.btn-secondary((click)='pendingCatalog = null') Cancel
+                    button.btn.btn-primary((click)='applyCatalog()') Apply verified catalog
+            p(*ngIf='config.store.teamCatalog.cached') Cached {{config.store.teamCatalog.cached.document.name}}, revision {{config.store.teamCatalog.cached.document.revision}}. Valid until {{config.store.teamCatalog.cached.document.expires}}. Expired entries are unavailable for new team launches and operations.
+            .form-line
+                .header
+                    .title Publish a catalog
+                    .description Select a catalog JSON source with a name, revision and content. Share the signed file over HTTPS or transfer it offline.
+                button.btn.btn-secondary((click)='signCatalog()') Sign catalog file…
+            p(role='status') {{catalogMessage}}
+
+    li(ngbNavItem)
+        a(ngbNavLink, translate) Advanced
+        ng-template(ngbNavContent)
+            .form-line
+                .header
+                    .title(translate) Sync hotkeys
+                toggle(
+                    [(ngModel)]='config.store.configSync.parts.hotkeys',
+                    (ngModelChange)='config.save()',
+                )
+
+            .form-line
+                .header
+                    .title(translate) Sync window settings
+                toggle(
+                    [(ngModel)]='config.store.configSync.parts.appearance',
+                    (ngModelChange)='config.save()',
+                )
+
+div([ngbNavOutlet]='nav')

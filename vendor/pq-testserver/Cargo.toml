@@ -1,0 +1,18 @@
+# A small SSH server built on the vendored russh fork. It speaks every key exchange and
+# host key type the fork supports, so OpenSSH and the binding can be tested against it on
+# 127.0.0.1. It runs no shell and no commands: exec requests get a fixed report back.
+
+[package]
+name = "pq-testserver"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+russh = { path = "../russh", default-features = false, features = ["ring", "rsa", "flate2"] }
+tokio = { version = "1.17.0", features = ["macros", "rt-multi-thread", "net", "io-util", "time", "sync", "signal", "process"] }
+anyhow = "1"
+env_logger = "0.11"
+log = "0.4"
+rand = "0.10"

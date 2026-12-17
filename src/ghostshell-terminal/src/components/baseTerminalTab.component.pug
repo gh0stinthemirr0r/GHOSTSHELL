@@ -1,0 +1,23 @@
+.terminal-toolbar-spacer
+.reference-strip(*ngIf='referenceStatus as mode', [attr.data-mode]='mode', role='group', aria-label='Reference mode for this window')
+    strong(role='status') {{mode === 'writable' ? 'INPUT HERE' : mode === 'paused' ? 'INPUT PAUSED' : 'READ ONLY'}}
+    span {{profile?.name || "Terminal"}}
+    button(*ngIf='mode !== "writable" && session?.open', type='button', (click)='selectWriter()', title='Allow input only in this terminal') Allow here
+    button(type='button', (click)='exitReferenceMode()', title='Restore input to every terminal in this window', aria-label='Exit reference mode in this window') Exit mode
+.content(#content, [style.opacity]='frontendIsReady ? 1 : 0')
+search-panel(
+    *ngIf='showSearchPanel && frontend',
+    [class.d-none]='!hasFocus',
+    @toolbarSlide,
+    [@.disabled]='!config.store.accessibility.animations',
+    [frontend]='frontend',
+    (close)='showSearchPanel = false; frontend.cancelSearch()'
+)
+
+button.btn.btn-sm.btn-link.toolbar-pin-button(
+    *ngIf='enableToolbar && !pinToolbar',
+    (click)='togglePinToolbar()',
+    (mouseenter)='showToolbar()',
+    (mouseleave)='hideToolbar()'
+)
+    i.fas.fa-wrench

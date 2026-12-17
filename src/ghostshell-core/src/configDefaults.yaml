@@ -1,0 +1,95 @@
+accessibility:
+  animations: true
+appearance:
+  dock: off
+  dockScreen: current
+  dockFill: 0.5
+  dockSpace: 1
+  dockHideOnBlur: false
+  dockAlwaysOnTop: true
+  flexTabs: false
+  tabsLocation: top
+  tabsInFullscreen: false
+  cycleTabs: true
+  theme: NEON GRID
+  frame: thin
+  css: '/* * { color: blue !important; } */'
+  opacity: 1.0
+  vibrancy: false
+  vibrancyType: 'blur'
+  lastTabClosesWindow: false
+  spaciness: 1
+  colorSchemeMode: 'dark'
+terminal:
+  showBuiltinProfiles: true
+  showRecentProfiles: 3
+  paneResizeStep: 0.1
+  focusFollowsMouse: false
+  identification: null
+hotkeys:
+  profile:
+    __nonStructural: true
+  profile-selectors:
+    __nonStructural: true
+  group-selectors:
+    __nonStructural: true
+profiles: []
+groups: []
+profileDefaults:
+  __nonStructural: true
+  ssh:
+    disableDynamicTitle: true
+recoverTabs: true
+encryptedTabRecovery: false
+teamCatalog:
+  pin: ''
+  endpoint: ''
+  cached: null
+  anchors:
+    __nonStructural: true
+enableAnalytics: false
+enableWelcomeTab: true
+electronFlags: []
+enableAutomaticUpdates: false
+hideTray: false
+version: 1
+vault: null
+encrypted: false
+# GHOSTSHELL security policy (Settings → Security)
+security:
+  # quantum-strict requires reported hybrid key exchange on each hop.
+  # quantum-preferred prefers hybrid with modern classical fallback.
+  # compatible keeps modern choices, legacy modes require scoped approvals.
+  sshPolicy: quantum-preferred
+  # pq-hybrid: X25519MLKEM768 first, classical groups as fallback, TLS 1.2+
+  # pq-strict: TLS 1.3 with supported post-quantum groups only
+  # legacy: treated as pq-hybrid with a TLS 1.2 minimum
+  # compatible: platform defaults
+  tlsPolicy: pq-hybrid
+  # Argon2id cost for vault passphrases: standard (64 MiB) | high (256 MiB)
+  vaultKdf: standard
+  encryptHistory: true
+  encryptLogs: true
+  clipboardClearSeconds: 30
+  warnPlaintextProtocols: true
+enableExperimentalFeatures: false
+pluginBlacklist: []
+commandBlacklist: []
+providerBlacklist: []
+profileBlacklist: []
+hacks:
+  disableGPU: false
+  disableVibrancyWhileDragging: false
+  enableFluentBackground: false
+  globalHotkey: null
+language: null
+defaultQuickConnectProvider: "ssh"
+showProfileTree: false
+# Session manager (the profile tree): dock left|right, auto-hide, sort name|lastUsed
+sessionManager:
+  dock: left
+  autoHide: false
+  sort: name
+  sequentialConnect: false
+  showActiveSessions: true
+  savedFilters: []

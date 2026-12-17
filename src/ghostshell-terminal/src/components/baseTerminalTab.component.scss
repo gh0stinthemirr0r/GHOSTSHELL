@@ -1,0 +1,103 @@
+:host {
+    flex: auto;
+    display: flex;
+    flex-direction: column;
+    // overflow: hidden;
+    position: relative;
+
+    &> .content {
+        flex: auto;
+        position: relative;
+        display: block;
+        overflow: hidden;
+        margin: calc(max(0px, 30px * var(--spaciness) - 15px));
+        transition: opacity ease-out 0.25s;
+        opacity: 0;
+
+        div[style]:last-child {
+            background: black !important;
+            color: white !important;
+        }
+    }
+
+    > .reference-strip {
+        --accent: #d5bcff;
+        &[data-mode=writable] { --accent: #83f5ef; }
+        &[data-mode=paused] { --accent: #ffcb8e; }
+        display: flex;
+        flex: none;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        padding: 3px 9px;
+        background: linear-gradient(100deg,#12182a,#211537);
+        border-inline-start: 3px solid var(--accent);
+        border-bottom: 1px solid #8b75c455;
+        color: var(--accent);
+        user-select: none;
+        white-space: nowrap;
+        font: 11px/1.5 var(--bs-font-monospace, monospace);
+
+        strong { letter-spacing: .055em; }
+        span {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            unicode-bidi: isolate;
+        }
+        button {
+            border: 1px solid #b4a6ff66;
+            border-radius: 4px;
+            background: transparent;
+            padding: 1px 6px;
+            color: #efebff;
+            cursor: pointer;
+            &:hover, &:focus-visible { border-color: var(--accent); background: #b4a6ff25; }
+        }
+    }
+
+    $toolbarHeight: 40px;
+
+    > terminal-toolbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 4;
+
+        opacity: 0;
+        transition: 0.25s opacity;
+        will-change: transform;
+        transform: translate(0, -100px);
+        transition: 0.25s transform ease-out;
+        height: $toolbarHeight;
+    }
+
+    &.toolbar-revealed, &.toolbar-pinned {
+        > terminal-toolbar {
+            opacity: 1;
+            transform: translate(0, 0);
+        }
+    }
+
+    > .toolbar-pin-button {
+        position: absolute;
+        right: 34px;
+        top: 5px;
+        z-index: 4;
+        background: #00000047;
+    }
+
+    &.toolbar-pinned > .terminal-toolbar-spacer {
+        width: 100%;
+        height: $toolbarHeight;
+    }
+}
+
+:host-context(.with-title-inset) {
+    padding-top: 20px;
+
+    terminal-toolbar {
+        padding-left: 90px;
+    }
+}

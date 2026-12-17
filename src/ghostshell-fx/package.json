@@ -1,0 +1,21 @@
+{
+  "name": "ghostshell-fx",
+  "version": "0.4.0-preview.2",
+  "description": "GhostFX: GPU post-processing, ambient backgrounds and event-reactive effects for GHOSTSHELL",
+  "keywords": [
+    "ghostshell-builtin-plugin"
+  ],
+  "main": "dist/index.js",
+  "typings": "typings/index.d.ts",
+  "scripts": {
+    "build": "webpack --progress --color --display-modules",
+    "watch": "webpack --progress --color --watch"
+  },
+  "files": [
+    "dist",
+    "typings"
+  ],
+  "author": "GHOSTSHELL contributors",
+  "license": "MIT",
+  "devDependencies": {}
+}

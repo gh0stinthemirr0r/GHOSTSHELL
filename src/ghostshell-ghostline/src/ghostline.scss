@@ -1,0 +1,248 @@
+// GhostLine Overlay (F-401-R03): the edit line, caret, completion menu and history search
+// drawn over xterm's canvas, aligned to its cell grid. Colors come from the active
+// terminal palette (--gl-*), so theme packs restyle it.
+
+.gl-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    overflow: visible;
+    white-space: pre;
+    color: var(--gl-fg);
+    font-kerning: none;
+    font-variant-ligatures: none;
+}
+
+.gl-row {
+    position: absolute;
+    height: var(--gl-cell-h);
+    display: flex;
+
+    &.gl-solid {
+        background: var(--theme-bg, #05060a);
+    }
+}
+
+.gl-c {
+    display: inline-block;
+    height: var(--gl-cell-h);
+    text-align: center;
+    overflow: visible;
+}
+
+// token classes (F-406)
+.gl-arg { color: var(--gl-fg); }
+.gl-cmd { color: var(--gl-fg); font-weight: 600; }
+.gl-builtin { color: var(--gl-builtin); font-weight: 600; }
+.gl-exe { color: var(--gl-exe); font-weight: 600; }
+.gl-alias { color: var(--gl-alias); font-weight: 600; font-style: italic; }
+.gl-unknown { color: var(--gl-unknown); text-decoration: underline wavy color-mix(in srgb, var(--gl-unknown) 70%, transparent); text-underline-offset: 3px; }
+.gl-flag { color: var(--gl-flag); }
+.gl-op { color: var(--gl-op); font-weight: 700; }
+.gl-target { color: var(--gl-target); }
+.gl-c.gl-string { color: var(--gl-string); }
+.gl-c.gl-envvar { color: var(--gl-var); }
+.gl-c.gl-escape { color: var(--gl-escape); }
+.gl-suggest { color: var(--gl-suggest); opacity: 0.85; }
+.gl-c.gl-selected { background: var(--gl-selection); }
+
+// neon glow to sit with GhostFX bloom (not in Focus intensity)
+body.gs-neon-grid:not(.gs-intensity-focus) .gl-c:not(.gl-suggest) {
+    text-shadow: 0 0 calc(var(--gl-cell-h) * 0.35) color-mix(in srgb, currentColor 45%, transparent);
+}
+
+.gl-caret {
+    position: absolute;
+    height: var(--gl-cell-h);
+    text-align: center;
+    color: var(--gl-caret-fg);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--gl-caret) 70%, transparent);
+
+    &.gl-caret-block {
+        background: var(--gl-caret);
+    }
+
+    &.gl-caret-bar {
+        width: 2px !important;
+        background: var(--gl-caret);
+    }
+
+    &.gl-caret-underline {
+        height: 2px;
+        margin-top: calc(var(--gl-cell-h) - 2px);
+        background: var(--gl-caret);
+    }
+
+    &.gl-blink {
+        animation: gl-blink 1.06s steps(1) infinite;
+    }
+}
+
+@keyframes gl-blink {
+    50% { opacity: 0; }
+}
+
+// prompt segments (F-408)
+.gl-chip {
+    position: absolute;
+    right: 6px;
+    height: var(--gl-cell-h);
+    display: flex;
+    align-items: center;
+    gap: 0;
+    font-size: 0.85em;
+
+    > span {
+        padding: 0 8px;
+        line-height: calc(var(--gl-cell-h) - 4px);
+        clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+    }
+
+    > i {
+        width: 2px;
+    }
+
+    .gl-chip-git {
+        color: #05060a;
+        background: var(--gs-accent-1, var(--gl-accent));
+        font-weight: 700;
+    }
+
+    .gl-chip-time {
+        color: var(--gs-accent-3, var(--gl-op));
+        background: color-mix(in srgb, var(--gs-accent-3, var(--gl-op)) 18%, transparent);
+    }
+}
+
+.gl-hint {
+    position: absolute;
+    font-size: 0.8em;
+    color: var(--gl-suggest);
+    letter-spacing: 0.06em;
+}
+
+// completion menu: HUD list with chamfered frame, neon underline on the selected row (F-403)
+.gl-menu,
+.gl-search {
+    position: absolute;
+    min-width: 260px;
+    max-width: min(760px, 92%);
+    padding: 4px 0 0;
+    background: color-mix(in srgb, var(--theme-bg-more, #0b0d16) 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--gs-accent-1, var(--gl-accent)) 55%, transparent);
+    box-shadow:
+        0 8px 30px rgba(0, 0, 0, 0.55),
+        0 0 18px color-mix(in srgb, var(--gs-accent-1, var(--gl-accent)) 22%, transparent);
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    backdrop-filter: blur(6px);
+    font-size: 0.95em;
+}
+
+.gl-item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 1px 12px 1px 8px;
+    line-height: calc(var(--gl-cell-h) * 1.05);
+    border-bottom: 1px solid transparent;
+
+    &.gl-selected {
+        background: color-mix(in srgb, var(--gs-accent-1, var(--gl-accent)) 14%, transparent);
+        border-bottom-color: var(--gs-accent-1, var(--gl-accent));
+        box-shadow: inset 2px 0 0 var(--gs-accent-1, var(--gl-accent));
+    }
+
+    b {
+        color: var(--gs-accent-1, var(--gl-accent));
+        font-weight: 700;
+    }
+}
+
+.gl-kind {
+    flex: none;
+    min-width: 4.4em;
+    font-size: 0.68em;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-align: center;
+    color: var(--gl-suggest);
+}
+
+.gl-kind-dir, .gl-kind-branch { color: var(--gl-target); }
+.gl-kind-executable { color: var(--gl-exe); }
+.gl-kind-builtin, .gl-kind-subcommand { color: var(--gl-builtin); }
+.gl-kind-alias, .gl-kind-script { color: var(--gl-alias); }
+.gl-kind-flag { color: var(--gl-flag); }
+.gl-kind-envvar { color: var(--gl-var); }
+.gl-kind-host, .gl-kind-remote { color: var(--gl-op); }
+
+.gl-label {
+    flex: none;
+    color: var(--gl-fg);
+}
+
+.gl-desc {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--gl-suggest);
+    font-size: 0.88em;
+}
+
+.gl-menu-footer {
+    margin-top: 3px;
+    padding: 2px 12px 4px;
+    font-size: 0.72em;
+    letter-spacing: 0.08em;
+    color: var(--gl-suggest);
+    border-top: 1px solid color-mix(in srgb, var(--gs-accent-1, var(--gl-accent)) 25%, transparent);
+}
+
+.gl-search {
+    left: 0;
+    width: min(760px, 92%);
+}
+
+.gl-search-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 12px 4px;
+    border-bottom: 1px solid color-mix(in srgb, var(--gs-accent-1, var(--gl-accent)) 25%, transparent);
+}
+
+.gl-search-title {
+    font-size: 0.7em;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: var(--gs-accent-3, var(--gl-op));
+}
+
+.gl-search-query {
+    flex: 1;
+    color: var(--gl-fg);
+}
+
+.gl-search-caret {
+    display: inline-block;
+    width: 2px;
+    height: 1em;
+    vertical-align: middle;
+    background: var(--gl-caret);
+    animation: gl-blink 1.06s steps(1) infinite;
+}
+
+.gl-search-count {
+    font-size: 0.75em;
+    color: var(--gl-suggest);
+}
+
+body.gs-reduced-motion,
+body.no-animations {
+    .gl-blink,
+    .gl-search-caret {
+        animation: none;
+    }
+}

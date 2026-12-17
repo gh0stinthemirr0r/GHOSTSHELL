@@ -1,0 +1,23 @@
+{
+  "name": "ghostshell-auto-sudo-password",
+  "version": "0.4.0-preview.2",
+  "description": "Send the authenticated account's saved SSH password from the tab menu",
+  "keywords": [
+    "ghostshell-builtin-plugin"
+  ],
+  "main": "dist/index.js",
+  "typings": "typings/index.d.ts",
+  "scripts": {
+    "build": "webpack --progress --color --display-modules",
+    "watch": "webpack --progress --color --watch"
+  },
+  "files": [
+    "dist",
+    "typings"
+  ],
+  "devDependencies": {
+    "ansi-colors": "^4"
+  },
+  "author": "GhostShell Developers",
+  "license": "MIT"
+}

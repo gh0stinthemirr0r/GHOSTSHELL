@@ -1,0 +1,26 @@
+
+.mt-auto.mb-auto
+    .ghostshell-logo
+    h1.ghostshell-title GHOSTSHELL
+
+    .list-group.mb-4
+        a.list-group-item.list-group-item-action.d-flex.pt-3.pb-3(
+            *ngFor='let command of commands; trackBy: buttonsTrackBy',
+            (click)='command.run()',
+        )
+            profile-icon.align-self-center.me-2([icon]='command.icon')
+            span {{command.label}}
+
+footer.d-flex.align-items-center
+    .btn-group.me-auto
+        button.btn.btn-link((click)='homeBase.openDocumentation()')
+            i.fas.fa-book
+            span(translate) Documentation
+        button.btn.btn-link((click)='homeBase.reportBug()')
+            i.fas.fa-bug
+            span(translate) Report a problem
+
+    .form-control-static.selectable.no-drag(
+        translate='Version: {version}',
+        [translateParams]='{ version: this.homeBase.appVersion }'
+    )

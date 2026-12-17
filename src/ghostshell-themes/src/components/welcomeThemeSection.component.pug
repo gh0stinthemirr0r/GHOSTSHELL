@@ -1,0 +1,38 @@
+.form-line
+    .header
+        .title Theme
+        .description {{themePacks.packs.length}} packs, from cyberpunk, synthwave and vaporwave to editor classics and business. Applies right away.
+    //- an input group, so the row takes the same width as the language choice above it
+    .input-group.gs-welcome-theme
+        select.form-control([(ngModel)]='packId', aria-label='Theme')
+            optgroup(*ngFor='let group of groups', [label]='group.name')
+                option(*ngFor='let pack of group.packs', [value]='pack.id', [title]='pack.tagline') {{pack.name}}
+        button.btn.btn-secondary.text-nowrap(
+            (click)='openSettings()',
+            title='Previews and filters, plus frame, tab and effect settings'
+        ) Browse themes
+
+.form-line
+    .header
+        .title Effects
+        .description How much glow and motion the window and terminals get. Focus turns it off.
+    .btn-group(role='group', aria-label='Effects')
+        ng-container(*ngFor='let level of intensities')
+            input.btn-check(
+                type='radio',
+                name='gsWelcomeIntensity',
+                [id]='"gsWelcomeIntensity-" + level.id',
+                [value]='level.id',
+                [attr.value]='level.id',
+                [(ngModel)]='intensity'
+            )
+            label.btn.btn-secondary([attr.for]='"gsWelcomeIntensity-" + level.id') {{level.name}}
+.form-line(*ngIf='config.store.power?.operations')
+    .header
+        .title Network operations workspace
+        .description Choose which tools open first. Field console also pauses background ping probes.
+    select.form-control.w-auto([(ngModel)]='config.store.power.operations.preset', (ngModelChange)='config.save()', aria-label='Operations preset')
+        option(value='personal') Personal · inventory
+        option(value='noc') NOC · interfaces and HA
+        option(value='response') Security response · evidence
+        option(value='field') Field console · offline runbook

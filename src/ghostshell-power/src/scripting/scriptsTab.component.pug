@@ -1,0 +1,73 @@
+.scripts-tab.d-flex.h-100
+    .scripts-list.p-3
+        .d-flex.align-items-center.mb-2
+            h4.m-0 Scripts
+            .ms-auto
+                button.btn.btn-sm.btn-secondary.me-1((click)='newScript()', title='New script')
+                    i.fas.fa-plus
+                button.btn.btn-sm.btn-secondary.me-1((click)='openFolder()', title='Open the scripts folder')
+                    i.fas.fa-folder-open
+                button.btn.btn-sm.btn-secondary((click)='reload()', title='Reload')
+                    i.fas.fa-sync-alt
+        .small.text-muted.mb-3 JavaScript files in {{scripting.folder}}. Scripts run in a sandboxed worker and reach GHOSTSHELL only through the gs API, limited to the permissions they declare.
+        .alert.alert-danger.py-2(*ngIf='error') {{error}}
+
+        .script-card.mb-2(*ngFor='let s of scripts')
+            .d-flex.align-items-start
+                div.flex-grow-1
+                    .fw-bold {{s.manifest.name}}
+                    .small.text-muted {{s.manifest.description}}
+                    .mt-1
+                        span.badge.me-1(
+                            *ngFor='let p of s.manifest.permissions',
+                            [class.bg-warning]='p === "vault" || p === "network" || fsPermission(p)',
+                            [class.text-dark]='p === "vault" || p === "network" || fsPermission(p)',
+                            [class.bg-secondary]='p !== "vault" && p !== "network" && !fsPermission(p)'
+                        ) {{p}}
+                    .small.mt-1(*ngIf='s.manifest.everyMs')
+                        label.d-flex.align-items-center
+                            input.form-check-input.me-2(type='checkbox', [checked]='scripting.isScheduled(s)', (change)='toggleSchedule(s)')
+                            span Run every {{everyText(s.manifest.everyMs)}} while GHOSTSHELL is open
+                .ms-2.text-nowrap
+                    button.btn.btn-sm.btn-link((click)='edit(s)', title='Edit')
+                        i.fas.fa-pen
+                    button.btn.btn-sm.btn-primary((click)='run(s)')
+                        i.fas.fa-play.me-1
+                        span Run
+
+    .scripts-runs.p-3.flex-grow-1.d-flex.flex-column
+        .d-flex.align-items-center.mb-2
+            h5.m-0 Runs
+        .d-flex.flex-wrap.gap-1.mb-2
+            button.btn.btn-sm(
+                *ngFor='let r of scripting.runs',
+                [class.btn-primary]='r === selected',
+                [class.btn-secondary]='r !== selected',
+                (click)='selected = r'
+            )
+                i.fas.fa-fw.me-1(
+                    [class.fa-spinner]='r.state === "running"',
+                    [class.fa-spin]='r.state === "running"',
+                    [class.fa-check]='r.state === "done"',
+                    [class.fa-times]='r.state === "failed"',
+                    [class.fa-stop]='r.state === "stopped"'
+                )
+                span {{nameOf(r)}} · {{r.started | date:'HH:mm:ss'}}
+        .text-muted.small(*ngIf='!scripting.runs.length') Nothing has run yet.
+
+        ng-container(*ngIf='selected')
+            .d-flex.align-items-center.mb-2
+                span.me-2 {{nameOf(selected)}}
+                span.badge(
+                    [class.bg-info]='selected.state === "running"',
+                    [class.bg-success]='selected.state === "done"',
+                    [class.bg-danger]='selected.state === "failed"',
+                    [class.bg-secondary]='selected.state === "stopped"'
+                ) {{selected.state}}
+                button.btn.btn-sm.btn-danger.ms-auto((click)='selected.stop()', *ngIf='selected.running')
+                    i.fas.fa-stop.me-1
+                    span Stop
+            .script-log.flex-grow-1
+                .log-line(*ngFor='let l of selected.log', [attr.data-level]='l.level')
+                    span.log-time {{l.time | date:'HH:mm:ss'}}
+                    span.log-text {{l.text}}

@@ -1,0 +1,269 @@
+h3 Session tools
+
+.text-muted.mb-3 Keyword highlighting, session logging, prompt navigation, broadcast input, snippets and anti-idle.
+
+h3.mt-3 Keyword highlighting
+.form-line
+    .header
+        .title Highlight keywords in terminal output
+        .description Rules color matching text in every terminal; red matches also mark the scrollbar
+    toggle([(ngModel)]='s.highlight.enabled', (ngModelChange)='save()')
+
+table.table.table-sm.align-middle
+    thead
+        tr
+            th On
+            th Name
+            th Pattern (regular expression)
+            th Flags
+            th Color
+            th(title='Notify when it appears while the tab is in the background') Notify
+            th
+    tbody
+        tr(*ngFor='let rule of rules; let i = index; trackBy: trackByIndex')
+            td
+                input.form-check-input(type='checkbox', [(ngModel)]='rule.enabled', (ngModelChange)='saveRules()')
+            td
+                input.form-control.form-control-sm([(ngModel)]='rule.name', (change)='saveRules()')
+            td
+                input.form-control.form-control-sm.font-monospace([(ngModel)]='rule.pattern', (change)='saveRules()', [class.is-invalid]='ruleProblem(rule)', [title]='ruleProblem(rule) || ""')
+            td(style='width: 4.5em')
+                input.form-control.form-control-sm.font-monospace([(ngModel)]='rule.flags', (change)='saveRules()')
+            td(style='width: 8em')
+                select.form-control.form-control-sm([(ngModel)]='rule.color', (ngModelChange)='saveRules()')
+                    option(*ngFor='let c of colors', [value]='c') {{c}}
+            td
+                input.form-check-input(type='checkbox', [(ngModel)]='rule.notify', (ngModelChange)='saveRules()')
+            td
+                button.btn.btn-sm.btn-link((click)='removeRule(i)', title='Remove')
+                    i.fas.fa-trash
+
+.d-flex.mb-1
+    input.form-control.me-2(placeholder='Name', [(ngModel)]='newRule.name', style='max-width: 10em')
+    input.form-control.me-2.font-monospace(placeholder='Pattern, e.g. \\b(timeout|oom)\\b', [(ngModel)]='newRule.pattern', (keyup.enter)='addRule()')
+    select.form-control.me-2([(ngModel)]='newRule.color', style='max-width: 8em')
+        option(*ngFor='let c of colors', [value]='c') {{c}}
+    button.btn.btn-primary((click)='addRule()') Add
+.text-danger.small(*ngIf='ruleError') {{ruleError}}
+button.btn.btn-secondary.btn-sm.mt-2((click)='resetRules()') Restore default rules
+
+h5.mt-4 Highlighting packs
+.text-muted.small.mb-2 Ready-made rules for device and log output. Your own rules above win where they overlap; copy a pack to change its rules.
+table.table.table-sm.align-middle
+    tbody
+        tr(*ngFor='let pack of packs')
+            td
+                div {{pack.name}}
+                .small.text-muted {{pack.description}}
+            td(style='width: 14em')
+                select.form-control.form-control-sm([ngModel]='packScope(pack)', (ngModelChange)='setPackScope(pack, $event)')
+                    option(value='') Off
+                    option(value='all') All sessions
+                    option(*ngFor='let g of groups', [value]='g.id') Folder: {{g.name}}
+            td(style='width: 9em')
+                button.btn.btn-sm.btn-secondary((click)='copyPack(pack)', title='Add the rules to your list to edit them') Copy to my rules
+
+h3.mt-4 Printing
+.text-muted.small.mb-2 Print the screen, scrollback or selection from the command palette. Hosts can also print through the terminal with media-copy sequences (pass-through printing), for labels and reports.
+.form-line
+    .header
+        .title Black text on white paper
+    toggle([(ngModel)]='s.printing.blackOnWhite', (ngModelChange)='save()')
+.form-line
+    .header
+        .title Pass-through printing
+        .description Applies to sessions opened after the change
+    select.form-control(style='max-width: 16em', [(ngModel)]='s.printing.passThrough', (ngModelChange)='save()')
+        option(value='off') Off
+        option(value='all') All sessions
+        option(*ngFor='let g of groups', [value]='g.id') Folder: {{g.name}}
+.form-line(*ngIf='s.printing.passThrough !== "off"')
+    .header
+        .title Send print jobs to
+    select.form-control(style='max-width: 16em', [(ngModel)]='s.printing.destination', (ngModelChange)='save()')
+        option(value='printer') The print dialog
+        option(value='port') A printer port or share (raw)
+        option(value='folder') Files in a folder
+.form-line(*ngIf='s.printing.passThrough !== "off" && s.printing.destination === "port"')
+    .header
+        .title Port or share
+        .description For example \.\COM3, \localhost\ZebraLabels or /dev/usb/lp0; jobs are written unchanged
+    input.form-control.font-monospace([(ngModel)]='s.printing.port', (change)='save()')
+.form-line(*ngIf='s.printing.passThrough !== "off" && s.printing.destination === "folder"')
+    .header
+        .title Folder
+        .description Leave empty for Documents/GHOSTSHELL/print-jobs
+    input.form-control([(ngModel)]='s.printing.folder', (change)='save()')
+
+h3.mt-4 Session logging
+.form-line
+    .header
+        .title Log every new terminal automatically
+        .description Or toggle per terminal with Ctrl+Shift+L, the context menu or the command palette
+    toggle([(ngModel)]='s.logging.autoStart', (ngModelChange)='save()')
+
+.form-line
+    .header
+        .title Log folder
+        .description Leave empty for {{defaultLogDirectory}}
+    .d-flex
+        input.form-control.me-2([(ngModel)]='s.logging.directory', (change)='save()', [placeholder]='defaultLogDirectory')
+        button.btn.btn-secondary((click)='openLogDirectory()') Open
+
+.form-line
+    .header
+        .title File name
+        .description %profile% %host% %date% %time% %pid%
+    input.form-control([(ngModel)]='s.logging.fileName', (change)='save()')
+
+.form-line
+    .header
+        .title Format
+        .description Plain text strips colors and control sequences; raw keeps the exact output for replay
+    select.form-control([(ngModel)]='s.logging.format', (ngModelChange)='save()')
+        option(value='plain') Plain text
+        option(value='raw') Raw (with escape sequences)
+
+.form-line
+    .header
+        .title Timestamp each line
+        .description Plain text logs only
+    toggle([(ngModel)]='s.logging.timestamps', (ngModelChange)='save()')
+
+h3.mt-4 Prompts &amp; broadcast
+.form-line
+    .header
+        .title Prompt markers
+        .description A tick in the gutter and scrollbar at every shell prompt (needs shell integration, e.g. GhostLine). Jump with Alt+Shift+↑/↓.
+    toggle([(ngModel)]='s.marks.gutter', (ngModelChange)='save()')
+
+.form-line
+    .header
+        .title Command window
+        .description Ctrl+Shift+M starts with the focused pane. Review the selected targets before sending. Use Ctrl+R for scoped draft search.
+
+h3.mt-4 Button bars
+.text-muted.mb-2 A row of buttons docked at the bottom of the window. Each bar can belong to profile folders or profiles; the focused session picks its bar, otherwise the one chosen on the bar is shown.
+.form-line
+    .header
+        .title Show the button bar
+        .description Also from the command palette ("Button bar") or a hotkey; buttons 1–10 can get hotkeys too
+    toggle([ngModel]='s.buttonBar.visible', (ngModelChange)='s.buttonBar.visible = $event; save()')
+
+.gs-bar-editor.mb-3(*ngFor='let bar of bars; let bi = index; trackBy: trackByIndex')
+    .d-flex.align-items-center.flex-wrap.gap-2.mb-2
+        input.form-control.form-control-sm(style='max-width: 13em', [(ngModel)]='bar.name', (change)='saveBars()', placeholder='Bar name')
+        span.small.text-muted(*ngIf='groups.length') Folders:
+        label.small.d-flex.align-items-center(*ngFor='let g of groups')
+            input.form-check-input.me-1(type='checkbox', [checked]='hasGroup(bar, g.id)', (change)='toggleGroup(bar, g.id)')
+            span {{g.name}}
+        input.form-control.form-control-sm(
+            #profilesInput,
+            style='max-width: 18em',
+            [value]='(bar.profiles || []).join(", ")',
+            (change)='setProfiles(bar, profilesInput.value)',
+            placeholder='Profiles (names, comma-separated)'
+        )
+        button.btn.btn-sm.btn-link.ms-auto((click)='removeBar(bi)', title='Delete this bar')
+            i.fas.fa-trash
+    table.table.table-sm.align-middle.mb-1
+        thead
+            tr
+                th(style='width: 13%') Label
+                th(style='width: 15%') Action
+                th Value
+                th(style='width: 16%') Send to
+                th(style='width: 1%')
+        tbody
+            tr(*ngFor='let button of bar.buttons; let i = index; trackBy: trackByIndex')
+                td
+                    input.form-control.form-control-sm([(ngModel)]='button.label', (change)='saveBars()')
+                td
+                    select.form-select.form-select-sm([(ngModel)]='button.action', (ngModelChange)='saveBars()')
+                        option(*ngFor='let a of actions', [value]='a.id') {{a.name}}
+                td
+                    input.form-control.form-control-sm.font-monospace(
+                        [(ngModel)]='button.value',
+                        (change)='saveBars()',
+                        [placeholder]='valuePlaceholder(button)'
+                    )
+                td
+                    select.form-select.form-select-sm(
+                        *ngIf='button.action === "send" || button.action === "snippet"',
+                        [ngModel]='button.target || "pane"',
+                        (ngModelChange)='button.target = $event; saveBars()'
+                    )
+                        option(*ngFor='let t of targets', [value]='t.id') {{t.name}}
+                td.text-nowrap
+                    button.btn.btn-sm.btn-link.px-1((click)='moveButton(bar, i, -1)', [disabled]='i === 0', title='Move left')
+                        i.fas.fa-arrow-up
+                    button.btn.btn-sm.btn-link.px-1((click)='moveButton(bar, i, 1)', [disabled]='i === bar.buttons.length - 1', title='Move right')
+                        i.fas.fa-arrow-down
+                    button.btn.btn-sm.btn-link.px-1((click)='removeButton(bar, i)', title='Remove')
+                        i.fas.fa-trash
+    button.btn.btn-sm.btn-secondary((click)='addButton(bar)')
+        i.fas.fa-plus.me-1
+        span Add button
+
+.d-flex.gap-2.mb-2
+    button.btn.btn-secondary((click)='addBar()')
+        i.fas.fa-plus.me-1
+        span Add a bar
+    button.btn.btn-secondary((click)='importLibrary()')
+        i.fas.fa-file-import.me-1
+        span Import bars &amp; commands…
+    button.btn.btn-secondary((click)='exportLibrary()')
+        i.fas.fa-file-export.me-1
+        span Export…
+.small.text-muted.mb-3 Send text understands \r (Enter), \n, \t, \e (Esc), \b, \p (one-second pause), \xNN (any byte) and &#123;name&#125;, which asks for a value each time the button is pressed.
+
+h3.mt-4 Command Manager
+.text-muted.mb-2 Saved commands, run from the command palette (Ctrl+Shift+P, "Snippet") or from a button ("Run command"). &#123;name&#125; in the text asks for a value when it runs.
+input.form-control.form-control-sm.mb-2(placeholder='Search commands', [(ngModel)]='commandFilter', style='max-width: 24em')
+table.table.table-sm.align-middle
+    thead
+        tr
+            th(style='width: 14%') Folder
+            th(style='width: 18%') Name
+            th Text
+            th(title='Press Enter after inserting') Run
+            th(style='width: 22%') Description
+            th
+    tbody
+        tr(*ngFor='let snippet of snippets; let i = index; trackBy: trackByIndex', [hidden]='!matchesCommand(snippet)')
+            td
+                input.form-control.form-control-sm([(ngModel)]='snippet.folder', (change)='saveSnippets()', placeholder='—')
+            td
+                input.form-control.form-control-sm([(ngModel)]='snippet.name', (change)='saveSnippets()')
+            td
+                input.form-control.form-control-sm.font-monospace([(ngModel)]='snippet.text', (change)='saveSnippets()')
+            td
+                input.form-check-input(type='checkbox', [(ngModel)]='snippet.run', (ngModelChange)='saveSnippets()')
+            td
+                input.form-control.form-control-sm([(ngModel)]='snippet.description', (change)='saveSnippets()')
+            td
+                button.btn.btn-sm.btn-link((click)='removeSnippet(i)', title='Remove')
+                    i.fas.fa-trash
+.d-flex.mb-3
+    input.form-control.me-2(placeholder='Folder', [(ngModel)]='newSnippet.folder', style='max-width: 9em')
+    input.form-control.me-2(placeholder='Name', [(ngModel)]='newSnippet.name', style='max-width: 12em')
+    input.form-control.me-2.font-monospace(placeholder='Command text, e.g. ping -n 4 {host}', [(ngModel)]='newSnippet.text', (keyup.enter)='addSnippet()')
+    button.btn.btn-primary((click)='addSnippet()') Add
+
+h3.mt-4 Anti-idle
+.form-line
+    .header
+        .title Keep idle remote sessions alive
+        .description For SSH, Telnet and serial sessions that see no traffic; complements SSH keepalives
+    toggle([(ngModel)]='s.antiIdle.enabled', (ngModelChange)='save()')
+
+.form-line
+    .header
+        .title Idle seconds
+    input.form-control(type='number', min='10', [(ngModel)]='s.antiIdle.seconds', (change)='save()')
+
+.form-line
+    .header
+        .title Send
+        .description Escapes allowed: \x00, \r, \n, \t
+    input.form-control.font-monospace([(ngModel)]='s.antiIdle.sequence', (change)='save()')

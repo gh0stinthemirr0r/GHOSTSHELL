@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="gl-hood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00F0FF"/>
+      <stop offset="0.55" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#FF2BD6"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4 L52 20 L54 44 Q54 50 48 52 L46 60 L40 54 L34 60 L32 56 L30 60 L24 54 L18 60 L16 52 Q10 50 10 44 L12 20 Z"
+        fill="#0A0E1A" stroke="url(#gl-hood)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M20 26 L28 32 L20 38" fill="none" stroke="#00F0FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 40 L44 40" stroke="#00F0FF" stroke-width="4" stroke-linecap="round"/>
+</svg>

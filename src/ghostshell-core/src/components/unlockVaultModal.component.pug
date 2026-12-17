@@ -1,0 +1,55 @@
+.modal-body
+    .d-flex.align-items-center.mb-2
+        h3.m-0 {{title}}
+        .ms-auto(ngbDropdown, placement='bottom-right', *ngIf='!confirmOnly')
+            button.btn.btn-link(ngbDropdownToggle, (click)='$event.stopPropagation()', [disabled]='busy')
+                span(
+                    *ngIf='rememberFor',
+                    translate='Remember for {time} while GhostShell is open',
+                    [translateParams]='{time: getRememberForDisplay(rememberFor)}'
+                )
+                span(*ngIf='!rememberFor', translate) Do not remember
+            div(ngbDropdownMenu)
+                button.dropdown-item(
+                    (click)='rememberFor = 0',
+                    translate
+                ) Do not remember
+                button.dropdown-item(
+                    *ngFor='let x of rememberOptions',
+                    (click)='rememberFor = x',
+                ) {{getRememberForDisplay(x)}}
+
+    .mb-2(*ngIf='detail') {{detail}}
+
+    .text-muted.small.mb-3
+        span(*ngIf='!confirmOnly') Only the 256-bit master key is kept in memory, and it is wiped when the vault locks.
+        span(*ngIf='confirmOnly') Enter the master passphrase again to continue.
+        |  Passphrase stretching: {{kdfSummary}}.
+        span(*ngIf='legacy')  This vault uses Tabby's older format and will be upgraded to GhostVault v2 (Argon2id, AES-256-GCM, post-quantum key slots) after it opens.
+
+    .input-group
+        input.form-control.form-control-lg(
+            type='password',
+            autofocus,
+            [(ngModel)]='passphrase',
+            #input,
+            [disabled]='busy',
+            placeholder='Master passphrase',
+            (keyup.enter)='ok()',
+            (keyup.esc)='cancel()',
+        )
+        button.btn.btn-secondary((click)='ok()', *ngIf='passphrase && !busy')
+            i.fas.fa-check
+
+    .mt-3(*ngIf='busy')
+        .small.text-muted.mb-1 Deriving the vault key with Argon2id…
+        .progress(style='height: 6px')
+            .progress-bar(role='progressbar', [style.width.%]='(progress ?? 0) * 100')
+
+    .alert.alert-danger.mt-3.mb-0.py-2(*ngIf='error') {{error}}
+
+    .mt-3.d-flex(*ngIf='!busy')
+        button.btn.btn-link.p-0(*ngIf='confirmOnly', (click)='cancel()') Cancel
+        button.btn.btn-link.p-0.ms-auto(*ngIf='recover', (click)='useRecoveryKit()')
+            i.fas.fa-life-ring.me-1
+            span {{confirmOnly ? 'Confirm with a recovery kit…' : 'Unlock with a recovery kit…'}}

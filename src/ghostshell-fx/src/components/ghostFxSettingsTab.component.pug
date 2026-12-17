@@ -1,0 +1,104 @@
+h3 GhostFX
+
+.text-muted.mb-3 GPU post-processing and ambient effects. Presets follow the active NEON GRID theme pack and intensity; adjust any value below to override it.
+
+.form-line
+    .header
+        .title Enable GhostFX
+        .description {{gpuStatus}}
+    toggle(
+        [(ngModel)]='config.store.fx.enabled',
+        (ngModelChange)='save()'
+    )
+
+.form-line
+    .header
+        .title Post-processing
+        .description Bloom, scanlines and other shader effects over the terminal
+    select.form-control(
+        [(ngModel)]='config.store.fx.postProcessing',
+        (ngModelChange)='save()'
+    )
+        option(value='auto') Automatic
+        option(value='off') Off (CSS fallback)
+
+h3.mt-4 Effects
+.form-line(*ngFor='let s of sliders')
+    .header
+        .title {{s.label}}
+        .description {{s.description}} · current {{effective(s.key) | number:'1.2-2'}}{{overrides[s.key] === null ? ' (pack)' : ''}}
+    input.form-range(
+        type='range',
+        min='0',
+        [max]='s.max',
+        [step]='s.step',
+        [ngModel]='overrides[s.key] ?? effective(s.key)',
+        (ngModelChange)='setOverride(s.key, +$event)'
+    )
+
+.form-line
+    .header
+        .title Ambient background
+        .description Procedural scene behind the terminal text
+    select.form-control(
+        [ngModel]='overrides.ambient',
+        (ngModelChange)='setOverride("ambient", $event)'
+    )
+        option([ngValue]='null') Follow theme pack
+        option(*ngFor='let k of ambientKinds', [ngValue]='k.id') {{k.name}}
+
+.mb-4
+    button.btn.btn-secondary((click)='resetOverrides()') Reset all to theme pack
+
+h3 Event-reactive effects
+.form-line(*ngFor='let e of events')
+    .header
+        .title {{e.label}}
+    toggle(
+        [(ngModel)]='config.store.fx.events[e.key]',
+        (ngModelChange)='save()'
+    )
+
+.form-line
+    .header
+        .title Long-command threshold
+        .description Seconds before a finished command triggers a completion pulse
+    input.form-control(
+        type='number',
+        min='1',
+        [(ngModel)]='config.store.fx.longCommandSeconds',
+        (ngModelChange)='save()'
+    )
+
+.form-line
+    .header
+        .title Production patterns
+        .description Profiles whose name or host match get the danger frame (comma-separated)
+    input.form-control(
+        type='text',
+        [(ngModel)]='patterns',
+        [ngModelOptions]='{updateOn: "blur"}'
+    )
+
+h3.mt-4 Performance and safety
+.form-line
+    .header
+        .title Animation frame cap
+        .description Lower values save power; unfocused windows run at 10 FPS
+    select.form-control(
+        [(ngModel)]='config.store.fx.fpsCap',
+        (ngModelChange)='save()'
+    )
+        option([ngValue]='15') 15 FPS
+        option([ngValue]='30') 30 FPS
+        option([ngValue]='60') 60 FPS
+
+.form-line
+    .header
+        .title Pause animations on battery
+    toggle(
+        [(ngModel)]='config.store.fx.pauseOnBattery',
+        (ngModelChange)='save()'
+    )
+
+.text-muted.small.mt-3 Photosensitivity safeguards are always on: pulses are limited to 2 Hz, glitches to one every two seconds, and every animation stops under reduced motion or Focus intensity.

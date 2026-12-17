@@ -1,0 +1,332 @@
+h3 GhostLine
+
+.text-muted.mb-3 First-party line editor for cmd.exe: completion, shared history, autosuggestions and input highlighting. Overlay Mode runs entirely inside GHOSTSHELL — no code is injected into cmd.exe. Applies to the "CMD (GhostLine)" profile.
+
+.form-line
+    .header
+        .title Mode
+        .description Overlay edits at the prompt and sends the finished line to cmd.exe. Off restores stock cmd.exe input.
+    select.form-control(
+        [(ngModel)]='s.mode',
+        (ngModelChange)='save()'
+    )
+        option(value='overlay') Overlay (injection-free)
+        option(value='off') Off
+
+.form-line
+    .header
+        .title Key bindings
+        .description Windows: Ctrl+A select all, Ctrl+Y redo. Emacs: Ctrl+A home, Ctrl+Y yank, Alt+Y yank-pop.
+    select.form-control(
+        [(ngModel)]='s.keymap',
+        (ngModelChange)='save()'
+    )
+        option(value='windows') Windows
+        option(value='emacs') Emacs
+
+.form-line
+    .header
+        .title Multi-line paste
+        .description Review lands pasted lines in the editor; Enter runs them one after another
+    select.form-control(
+        [(ngModel)]='s.pasteMode',
+        (ngModelChange)='save()'
+    )
+        option(value='review') Review before running
+        option(value='execute') Run immediately
+
+h3.mt-4 Completion
+.form-line
+    .header
+        .title Matching
+        .description Prefix matches always come first
+    select.form-control(
+        [(ngModel)]='s.completion.matching',
+        (ngModelChange)='save()'
+    )
+        option(value='prefix') Prefix
+        option(value='substring') Prefix, then substring
+        option(value='fuzzy') Prefix, substring, then fuzzy
+
+.form-line
+    .header
+        .title Menu
+        .description When several candidates match: Tab completes the shared part, the next Tab opens the menu
+    select.form-control(
+        [(ngModel)]='s.completion.popup',
+        (ngModelChange)='save()'
+    )
+        option(value='auto') Automatic
+        option(value='always') Always show
+        option(value='never') Never (hint only)
+
+.form-line
+    .header
+        .title Menu rows
+    input.form-control(
+        type='number', min='3', max='30',
+        [(ngModel)]='s.completion.maxPopupRows',
+        (ngModelChange)='save()'
+    )
+
+.form-line
+    .header
+        .title Show descriptions
+    toggle([(ngModel)]='s.completion.showDescriptions', (ngModelChange)='save()')
+
+.form-line
+    .header
+        .title Include hidden (dot) files
+    toggle([(ngModel)]='s.completion.showHidden', (ngModelChange)='save()')
+
+h3.mt-4 Suggestions &amp; highlighting
+.form-line
+    .header
+        .title Autosuggestions
+        .description Ghost text from your history (same directory first). → or End accepts, Ctrl+→ accepts a word.
+    toggle([(ngModel)]='s.autosuggest.enabled', (ngModelChange)='save()')
+
+.form-line
+    .header
+        .title Input syntax highlighting
+        .description Commands, flags, strings, variables and operators in theme-pack colors; unknown commands in red
+    toggle([(ngModel)]='s.highlight.enabled', (ngModelChange)='save()')
+
+.form-line
+    .header
+        .title Prompt studio
+        .description New CMD (GhostLine) and stock PowerShell sessions use this palette. Existing custom PowerShell prompts keep control.
+    select.form-control(aria-label='Palette', [ngModel]='s.prompt.style', (ngModelChange)='changePrompt("style", $event)')
+        option(value='sunset') Chrome Sunset
+        option(value='ronin') Neon Ronin
+        option(value='palm') Palm Mall ’95
+        option(value='mono') High contrast
+        option(value='ascii') ASCII
+.d-flex.gap-2.mb-2
+    select.form-control(aria-label='Prompt layout', [ngModel]='s.prompt.layout', (ngModelChange)='changePrompt("layout", $event)')
+        option(value='two') Two lines
+        option(value='one') Compact
+    select.form-control(aria-label='Separator', [ngModel]='s.prompt.separator', (ngModelChange)='changePrompt("separator", $event)')
+        option(value='angled') Angled
+        option(value='flat') Flat
+        option(value='minimal') Minimal
+    select.form-control(aria-label='Preview width', [(ngModel)]='previewWidth')
+        option(*ngFor='let w of [40,80,120]', [ngValue]='w') {{w}} columns
+.text-muted.mb-2 Drag PowerShell segments or use their arrow buttons. CMD uses shell and path order with separate Git and timer indicators.
+.d-flex.flex-wrap.gap-2.mb-2
+    .d-flex.align-items-center.border.rounded.px-1(*ngFor='let part of segments; let n = index', draggable='true', (dragstart)='dragged = part', (dragover)='$event.preventDefault()', (drop)='reorder(dragged,n)', (dragend)='dragged = null')
+        button.btn.btn-sm([attr.aria-label]='"Move " + part + " earlier"', [disabled]='n === 0', (click)='reorder(part,n-1)') ←
+        span {{part}}
+        button.btn.btn-sm([attr.aria-label]='"Move " + part + " later"', [disabled]='n === segments.length-1', (click)='reorder(part,n+1)') →
+.form-line
+    .header
+        .title Kubernetes label
+        .description Show KUBE_CONTEXT and KUBE_NAMESPACE from PowerShell’s environment. No cluster queries. These are hints only.
+    toggle([(ngModel)]='s.prompt.kube', (ngModelChange)='save()')
+.form-line
+    .header
+        .title Virtual environment
+        .description Show the last part of VIRTUAL_ENV in PowerShell.
+    toggle([(ngModel)]='s.prompt.venv', (ngModelChange)='save()')
+pre.p-3.rounded(style='background:#0d1020;overflow:auto', [style.color]='previewColor', [textContent]='previewText')
+.d-flex.gap-2.mb-3
+    button.btn.btn-secondary((click)='undoPrompt()') Undo
+    button.btn.btn-secondary((click)='changePrompt("reset", "")') Reset
+    button.btn.btn-secondary((click)='exportPrompt()') Export theme
+.form-line
+    .header
+        .title Native shell history keys
+        .description In Emacs-mode Bash, WSL Bash and Zsh, use Up/Down for prefix recall and Alt+. for the last argument. Use Alt+H/J in default-mode fish and Alt+H for the Nushell history menu.
+        .description The shell edits and stores its own commands. Ctrl+Shift+M opens a separate draft for review.
+    toggle([(ngModel)]='s.nativeKeys', (ngModelChange)='save()')
+.form-line
+    .header
+        .title PowerShell history keys
+        .description Replace standard PSReadLine Up/Down with prefix search in Windows and Emacs modes. Keep custom bindings and Vi mode. Run Get-GhostLineSession to inspect the session or Restore-GhostLineKeys to undo these key changes.
+    toggle([(ngModel)]='s.powershell.historyKeys', (ngModelChange)='save()')
+.form-line
+    .header
+        .title Keep my Ctrl+R binding
+        .description Leave reverse search to your shell. Turn off to request native Ctrl+R search with supported history keys. Custom widgets take precedence.
+    toggle([(ngModel)]='s.preserveSearch', (ngModelChange)='save()')
+.form-line
+    .header
+        .title Native prompt marks
+        .description Add navigation marks for Bash, Zsh, fish and recent Nushell. Only boundaries and available exit codes are sent. Skip this if your prompt already sends marks.
+    toggle([(ngModel)]='s.nativeMarks', (ngModelChange)='save()')
+.form-line
+    .header
+        .title Request session-only shell history
+        .description Ask Bash, Zsh, fish, Nushell and integrated PSReadLine to avoid saving new commands to their history files. Earlier history may still be visible. Custom startup scripts can override this request.
+        .description WSL, unrecognized launches, remote accounting, recording and GhostLine draft retention are separate. Check the shell before entering sensitive text.
+    toggle([(ngModel)]='s.nativeSessionHistory', (ngModelChange)='save()')
+.text-muted.small.mb-3 These options apply to new interactive tabs with default integration. Native and Starship profile modes skip them. WSL uses Readline keys only. Turn off an option and open a new tab to revert it. Your startup files stay unchanged.
+.form-line
+    .header
+        .title Git branch segment
+        .description Shown at the right of the prompt inside repositories
+    toggle([(ngModel)]='s.prompt.gitStatus', (ngModelChange)='save()')
+
+.form-line
+    .header
+        .title Command duration segment
+        .description Shown after commands that took longer than the threshold
+    toggle([(ngModel)]='s.prompt.duration', (ngModelChange)='save()')
+
+.form-line(*ngIf='config.store.power')
+    .header
+        .title Session status strip
+        .description Show the saved target, SSH route, vault, recall and active sharing below each terminal. Hover for full details. CLI mode is inferred from text.
+    toggle([(ngModel)]='config.store.power.statusStrip', (ngModelChange)='save()')
+
+h3.mt-4 History
+.form-line
+    .header
+        .title Scoped command history
+        .description {{history.store.size}} commands · {{history.filePath || 'Memory only'}}
+        .description(*ngIf='history.isEncrypted && !history.isWaitingForUnlock')
+            i.fas.fa-lock.me-1
+            | Encrypted with GhostVault (AES-256-GCM per command). Change in Settings → Security.
+        .description.text-warning(*ngIf='history.isWaitingForUnlock')
+            i.fas.fa-lock.me-1
+            | Encrypted: unlock GhostVault to load the saved history. Capture is paused. Nothing is queued.
+    .d-flex
+        button.btn.btn-secondary.me-2(*ngIf='history.filePath', (click)='revealHistory()') Show file
+.d-flex.gap-2.mb-2(*ngIf='!history.paused && history.store.size')
+    select.form-control(aria-label='History scope', [(ngModel)]='historyScope')
+        option(value='') All targets
+        option(*ngFor='let row of historyScopes', [ngValue]='row.id') {{row.label}}
+    select.form-control(aria-label='History time range', [(ngModel)]='historyPeriod')
+        option([ngValue]='0') All time
+        option([ngValue]='1') Last hour
+        option([ngValue]='24') Last day
+        option([ngValue]='168') Last week
+        option([ngValue]='720') Last 30 days
+    input.form-control(type='search', autocomplete='off', aria-label='Filter events to forget', placeholder='Contains text (optional)', [(ngModel)]='historyFilter')
+    button.btn.btn-danger.text-nowrap((click)='clearHistory()') Review deletion
+.text-muted.mb-2 In a single-target draft, Ctrl+P pins a saved command and Ctrl+Shift+P cycles pins without sending. Retention and deletion include pins and ticket labels.
+.text-muted.mb-2 Open History in the draft bar (Ctrl+Shift+R) for fuzzy search, favorites and exact ticket labels. Results are restricted to the active profile, route, platform and account. Adding a platform starts a separate history. Ticket labels never grant change access.
+
+.form-line
+    .header
+        .title Private mode
+        .description Pause GhostLine capture and hide recall in every pane. Native shell history, device auditing and recordings have their own controls.
+    toggle([(ngModel)]='s.history.privateMode', (ngModelChange)='save()')
+.form-line
+    .header
+        .title Retention in days
+        .description Ctrl+Shift+M opens scoped draft recall in any shell. Up / Down browse, Ctrl+R searches and Shift+Delete forgets a match. Enter opens review.
+    input.form-control(type='number', min='1', max='3650', [(ngModel)]='s.history.retentionDays', (ngModelChange)='save()')
+.form-line(*ngIf='history.hasLegacy')
+    .header
+        .title Earlier history detected
+        .description Import filtered commands with a known profile into that profile’s CMD history. Original files, including any plain text, remain on disk.
+    button.btn.btn-secondary([disabled]='!history.isEncrypted || history.paused', (click)='history.importLegacy()') Import eligible history
+.form-line(*ngIf='history.lastError')
+    button.btn.btn-secondary((click)='history.refresh()') Retry storage
+.form-line
+    .header
+        .title Maximum entries
+    input.form-control(
+        type='number', min='100',
+        [(ngModel)]='s.history.maxEntries',
+        (ngModelChange)='save()'
+    )
+
+.form-line
+    .header
+        .title Skip commands typed with a leading space
+    toggle([(ngModel)]='s.history.ignoreSpace', (ngModelChange)='save()')
+
+.form-line
+    .header
+        .title Never record commands matching
+        .description One regular expression per line; prefix with (?i) for case-insensitive. Inline secrets (token=…, API keys, private keys) are always skipped.
+    textarea.form-control(
+        rows='3',
+        [(ngModel)]='ignorePatterns',
+        (blur)='saveIgnorePatterns()'
+    )
+
+h3.mt-4 Aliases
+.text-muted.mb-2 doskey syntax: $1–$9 arguments, $* all arguments, $T next command, $G &gt;, $L &lt;, $B |. Expanded by GhostLine before the line reaches cmd.exe.
+.form-line
+    .header
+        .title Enable aliases
+    toggle([(ngModel)]='s.aliasesEnabled', (ngModelChange)='save()')
+
+.list-group.mb-2
+    .list-group-item.d-flex.align-items-center(*ngFor='let alias of aliasList; trackBy: trackByName')
+        code.me-3 {{alias.name}}
+        input.form-control.form-control-sm.me-2(
+            [ngModel]='alias.value',
+            (change)='setAlias(alias.name, $any($event.target).value)'
+        )
+        button.btn.btn-sm.btn-link((click)='removeAlias(alias.name)', title='Remove')
+            i.fas.fa-trash
+
+.d-flex.mb-1
+    input.form-control.me-2(placeholder='name', [(ngModel)]='newAliasName', style='max-width: 10em')
+    input.form-control.me-2(placeholder='expands to, e.g. git status $*', [(ngModel)]='newAliasValue', (keyup.enter)='addAlias()')
+    button.btn.btn-primary((click)='addAlias()') Add
+.text-danger.small(*ngIf='aliasError') {{aliasError}}
+
+h3.mt-4 PowerShell
+.text-muted.mb-2 PowerShell has its own line editor (PSReadLine), so GhostLine leaves the typing to it and adds the rest to GhostShell's PowerShell tabs. A small script is loaded after your profile; your $PROFILE is not changed. Applies to new PowerShell tabs.
+.form-line
+    .header
+        .title PowerShell integration
+        .description Enables prompt navigation, reported exit codes, failure indicators and timing for long commands.
+    toggle([(ngModel)]='s.powershell.enabled', (ngModelChange)='save()')
+
+.form-line(*ngIf='s.powershell.enabled')
+    .header
+        .title Report PowerShell working directory
+        .description Share the current folder with the terminal for new tabs and panes. Turning this off keeps the path in your prompt if configured.
+    toggle([(ngModel)]='s.powershell.reportDirectory', (ngModelChange)='save()')
+
+.form-line(*ngIf='s.powershell.enabled')
+    .header
+        .title GhostShell prompt
+        .description The NEON GRID prompt in your theme's colors, with the git branch and slow-command time above. Only when you have not set a prompt of your own (oh-my-posh, Starship or a prompt function keep theirs).
+    toggle([(ngModel)]='s.powershell.prompt', (ngModelChange)='save()')
+
+.form-line(*ngIf='s.powershell.enabled')
+    .header
+        .title Tab completion for developer tools
+        .description git (branches, tags, remotes), npm, pnpm and yarn (package scripts), docker, kubectl, winget, dotnet, cargo, pip, gh, wsl, ssh, scp, sftp, code and python, from the same grammars as GhostLine. Tools that already have a completer (posh-git, a tool's own script) keep it.
+    toggle([(ngModel)]='s.powershell.completions', (ngModelChange)='save()')
+
+.text-muted.small.mb-2(*ngIf='s.powershell.enabled') The script runs under your execution policy: PowerShell 7 allows it by default; Windows PowerShell's default (Restricted) and AllSigned keep it from loading. Windows PowerShell 5.1 also never completes flags with a single dash (such as -b); PowerShell 7 does.
+
+h3.mt-4 Diagnostics
+.form-line
+    .header
+        .title Executables on PATH
+        .description {{executables.count}} indexed in {{executables.lastIndexMs}} ms
+    button.btn.btn-secondary((click)='reindex()') Re-index
+
+.form-line(*ngIf='history.lastError')
+    .header
+        .title Last history write error
+        .description.text-danger {{history.lastError}}
+
+table.table.table-sm.mt-2(*ngIf='sessions.length')
+    thead
+        tr
+            th Terminal
+            th State
+            th Commands
+            th Keystroke p50 / p95
+            th Directory
+    tbody
+        tr(*ngFor='let d of sessions; trackBy: trackByTitle')
+            td {{d.title}}
+            td
+                span.badge([class.bg-success]='d.state === "editing"', [class.bg-secondary]='d.state !== "editing"') {{d.state === 'editing' ? 'OVERLAY' : d.state}}
+            td {{d.commands}}
+            td {{d.p50}} / {{d.p95}} ms
+            td.text-muted {{d.cwd}}
+.text-muted(*ngIf='!sessions.length') No GhostLine terminals are open.
+
+.text-muted.small.mt-3 CMD uses the overlay editor. POSIX shells retain their own line editors, recall data and startup files.

@@ -1,0 +1,168 @@
+h3 SSH
+
+.form-line
+    .header
+        .title Minimum SSH policy on every hop
+        .description Profiles cannot relax this setting. This applies to the local installation.
+    select.form-control([(ngModel)]='config.store.ssh.minimumPolicy', (ngModelChange)='config.save()')
+        option([ngValue]='null') Allow profile policy
+        option(ngValue='compatible') Modern compatible
+        option(ngValue='quantum-preferred') Hybrid preferred
+        option(ngValue='quantum-strict') Verified hybrid required
+.form-line
+    .header
+        .title Require 256-bit ciphers
+        .description AES-128-GCM remains available to modern peers by default.
+    toggle([(ngModel)]='config.store.ssh.require256', (ngModelChange)='config.save()')
+.form-line
+    .header
+        .title Require a post-quantum host signature
+        .description Incompatible with the classical host certificate forms in this build.
+    toggle([(ngModel)]='config.store.ssh.requirePQHost', (ngModelChange)='config.save()')
+.form-line
+    .header
+        .title Require a post-quantum CA signature
+        .description Each hop needs a trusted CA and supported certificate or the connection will stop.
+    toggle([(ngModel)]='config.store.ssh.requirePQCA', (ngModelChange)='config.save()')
+.form-line
+    .header
+        .title Require a post-quantum user signature
+        .description Requires a supported private key or selected agent identity on every hop.
+    toggle([(ngModel)]='config.store.ssh.requirePQUser', (ngModelChange)='config.save()')
+
+.form-line
+    .header
+        .title(translate) Warn when closing active connections
+    toggle(
+        [(ngModel)]='config.store.ssh.warnOnClose',
+        (ngModelChange)='config.save()',
+    )
+
+.form-line
+    .header
+        .title(translate) Verify host keys when connecting
+    toggle(
+        [(ngModel)]='config.store.ssh.verifyHostKeys',
+        (ngModelChange)='config.save()',
+    )
+
+.form-line
+    .header
+        .title Require host certificates
+        .description Enter trusted host CA SHA256 fingerprints, one per line. When populated, every SSH hop requires a matching valid certificate.
+    textarea.form-control(rows='2', [(ngModel)]='config.store.ssh.trustedHostCAs', (ngModelChange)='config.save()')
+.form-line
+    .header
+        .title Revoked SSH keys or certificate serials
+        .description Enter a host or CA SHA256 fingerprint, or a CA fingerprint followed by # and the certificate serial number.
+    textarea.form-control(rows='2', [(ngModel)]='config.store.ssh.revokedHostKeys', (ngModelChange)='config.save()')
+.form-line
+    .header
+        .title Reject changed host keys
+    toggle([(ngModel)]='config.store.ssh.rejectChangedHostKeys', (ngModelChange)='config.save()')
+
+.form-line(*ngIf='hostApp.platform === Platform.Windows')
+    .header
+        .title(translate) WinSCP path
+        .description(translate) Built-in SFTP uses the verified connection. External direct sessions require separate authentication and host verification.
+    input.form-control(
+        type='text',
+        placeholder='Auto-detect',
+        [(ngModel)]='config.store.ssh.winSCPPath',
+        (ngModelChange)='config.save()',
+    )
+
+.form-line(*ngIf='hostApp.platform === Platform.Windows')
+    .header
+        .title(translate) Agent type
+        .description(translate) Forces a specific SSH agent connection type.
+    select.form-control(
+        [(ngModel)]='config.store.ssh.agentType',
+        (ngModelChange)='config.save()',
+    )
+        option(value='auto', translate) Automatic
+        option(value='pageant') Pageant
+        option(value='pipe') Named pipe
+
+.form-line(*ngIf='config.store.ssh.agentType === "pipe"')
+    .header
+        .title(translate) Agent pipe path
+        .description(translate) Sets the SSH agent's named pipe path.
+    input.form-control(
+        type='text',
+        placeholder='Default: \\\\.\\pipe\\openssh-ssh-agent',
+        [(ngModel)]='config.store.ssh.agentPath',
+        (ngModelChange)='config.save()',
+    )
+
+.form-line
+    .header
+        .title(translate) Override X11 display
+        .description(translate) Path or address of the local X11 socket
+    input.form-control(
+        type='text',
+        [placeholder]='defaultX11Display',
+        [(ngModel)]='config.store.ssh.x11Display',
+        (ngModelChange)='config.save()'
+    )
+
+h4.mt-4 Post-quantum support in this build
+.form-line.align-items-start
+    .header
+        .title Key exchange
+        .description Offered ahead of every classical method, in this order. The security policy (Settings → Security, or profile → Ciphers) decides whether classical ones may follow.
+    .w-50
+        div(*ngFor='let alg of hybridKex')
+            code {{alg}}
+            span.text-muted.small.ms-2 hybrid
+        div(*ngFor='let alg of pureKex')
+            code {{alg}}
+            span.text-muted.small.ms-2 post-quantum only, experimental
+        .text-warning(*ngIf='!hybridKex.length && !pureKex.length') This SSH library implements no post-quantum key exchange.
+
+.form-line.align-items-start
+    .header
+        .title Host keys
+        .description Preferred for servers not yet trusted; a server already trusted with a key keeps that key type.
+    .w-50
+        div(*ngFor='let alg of postQuantumHostKeys')
+            code {{alg}}
+        .text-muted(*ngIf='!postQuantumHostKeys.length') None: host keys are classical in this build. User authentication is classical too.
+
+.form-line
+    .header
+        .title Negotiated algorithms
+        .description(*ngIf='reportsNegotiatedAlgorithms') After connecting, each SSH tab shows the key exchange the server chose, and warns when it is classical
+        .description(*ngIf='!reportsNegotiatedAlgorithms') Without a negotiated report, exchange remains unknown and hybrid-required connections stop.
+    span.badge.text-bg-success(*ngIf='reportsNegotiatedAlgorithms') Reported by the SSH library
+    span.badge.text-bg-warning(*ngIf='!reportsNegotiatedAlgorithms') Not reported by this SSH library
+
+h4.mt-4 SSH identities
+p Manage key references in Profiles & connections. To rotate a key, enroll its replacement on the device, add the new reference and verify its use before retiring the old key. Removing a local reference leaves the public key on the device.
+.form-line
+    .header
+        .title Blocked user keys
+        .description Enter SHA256 fingerprints, one per line. When populated, the SSH agent is restricted to selected identities. Reconnect to apply changes.
+    textarea.form-control(rows='2', [(ngModel)]='config.store.ssh.revokedUserKeys', (ngModelChange)='config.save()')
+.form-line(*ngFor='let ref of references')
+    .header
+        .title.text-break {{ ref.source }} · {{ ref.name }}
+        .description {{ ref.profiles.join(' · ') }}
+        .description.text-break {{ ref.info }}
+        .text-warning(*ngIf='ref.expires') {{ ref.expires }}
+        .text-warning(*ngIf='ref.fingerprint && blocked(ref.fingerprint)') Blocked locally
+    button.btn.btn-outline-danger.me-2(*ngIf='ref.fingerprint && !blocked(ref.fingerprint)', (click)='block(ref.fingerprint)') Block
+    button.btn.btn-secondary((click)='inspect(ref)') Inspect .pub
+
+details.my-3(*ngIf='uses.length')
+    summary Last successful key use by profile and route
+    .my-2(*ngFor='let use of uses')
+        strong {{ use.profile }}
+        .text-break {{ use.identity }} · {{ use.source || 'Key' }} · {{ use.time }}
+        button.btn.btn-sm.btn-outline-danger(*ngIf='use.fingerprint && !blocked(use.fingerprint)', (click)='block(use.fingerprint)') Block on this installation
+        .text-warning(*ngIf='use.fingerprint && blocked(use.fingerprint)') Blocked locally
+    button.btn.btn-secondary((click)='clearUses()') Clear usage metadata
+.alert.alert-warning.mt-3(*ngIf='composites.length')
+    strong Review earlier composite keys
+    p The earlier ssh-mldsa44-ed25519@openssh.com identifier requires fresh enrollment. Obtain an independently verified current fingerprint, enroll the replacement on a separate profile, then retire the earlier pin. A spelling change cannot migrate the key.
+    .text-break(*ngFor='let item of composites') {{ item }}

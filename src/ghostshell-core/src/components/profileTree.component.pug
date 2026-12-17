@@ -1,0 +1,107 @@
+.sm-panel([style.width.px]='autoHide ? panelWidth : null')
+    .sm-header
+        .d-flex.align-items-center.mb-1
+            span.sm-title Sessions
+            .ms-auto.d-flex
+                button.btn.btn-link.sm-tool.sm-new((click)='newConnection()', title='New connection (SSH, RDP, VNC, Telnet, serial)')
+                    i.fas.fa-fw.fa-plus
+                button.btn.btn-link.sm-tool(
+                    (click)='toggleActiveSessions()',
+                    [class.active]='settings.showActiveSessions !== false',
+                    title='Show open sessions'
+                )
+                    i.fas.fa-fw.fa-layer-group
+                button.btn.btn-link.sm-tool((click)='collapseAll()', title='Collapse all folders')
+                    i.fas.fa-fw.fa-compress-alt
+                button.btn.btn-link.sm-tool((click)='importSessions()', title='Import sessions (SecureCRT, MobaXterm, PuTTY, WinSCP, …)')
+                    i.fas.fa-fw.fa-file-import
+                button.btn.btn-link.sm-tool(
+                    (click)='toggleAutoHide()',
+                    [class.active]='!autoHide',
+                    [title]='autoHide ? "Keep the panel open" : "Hide the panel when the mouse leaves"'
+                )
+                    i.fas.fa-fw.fa-thumbtack
+                button.btn.btn-link.sm-tool((click)='toggleDock()', [title]='dockRight ? "Dock on the left" : "Dock on the right"')
+                    i.fas.fa-fw([class.fa-arrow-left]='dockRight', [class.fa-arrow-right]='!dockRight')
+
+        input.form-control.form-control-sm(
+            #search,
+            type='text',
+            [(ngModel)]='filter',
+            (ngModelChange)='rebuildRows()',
+            (keydown)='onSearchKey($event)',
+            placeholder='Search name, host, user, folder…'
+        )
+        .d-flex.mt-1.sm-filters
+            select.form-select.form-select-sm(
+                [(ngModel)]='typeFilter',
+                (ngModelChange)='rebuildRows()',
+                title='Session type'
+            )
+                option(value='') All types
+                option(*ngFor='let t of types', [value]='t.id') {{t.name}}
+            div(ngbDropdown, placement='bottom-right', container='body')
+                button.btn.btn-sm.btn-secondary.ms-1(ngbDropdownToggle, title='Saved filters')
+                    i.fas.fa-fw.fa-star
+                div(ngbDropdownMenu)
+                    button.dropdown-item.d-flex.align-items-center(*ngFor='let f of savedFilters', (click)='applySavedFilter(f)')
+                        span {{f.name}}
+                        i.fas.fa-times.ms-auto.ps-3.text-muted((click)='removeSavedFilter(f, $event)', title='Remove this filter')
+                    .dropdown-divider(*ngIf='savedFilters.length')
+                    button.dropdown-item((click)='saveCurrentFilter()', [disabled]='!filter.trim() && !typeFilter') Save this filter…
+
+    cdk-virtual-scroll-viewport.sm-tree(
+        [itemSize]='rowHeight',
+        minBufferPx='300',
+        maxBufferPx='600',
+        tabindex='0',
+        (keydown)='onTreeKey($event)',
+        (contextmenu)='onTreeContextMenu($event)'
+    )
+        .sm-row(
+            *cdkVirtualFor='let row of rows; let i = index; trackBy: trackRow',
+            [class.sm-heading]='row.kind === "heading"',
+            [class.sm-group]='row.kind === "group"',
+            [class.sm-session]='row.kind === "session"',
+            [class.selected]='isSelected(row)',
+            [class.cursor]='i === cursor',
+            [class.drop-target]='row === dropTarget',
+            [attr.data-env]='row.env',
+            [attr.draggable]='row.kind === "profile" ? "true" : null',
+            [style.paddingLeft.px]='8 + row.depth * 14',
+            [title]='row.detail',
+            (click)='onRowClick(row, i, $event)',
+            (dblclick)='onRowActivate(row)',
+            (contextmenu)='onRowContextMenu(row, i, $event)',
+            (dragstart)='onDragStart(row, $event)',
+            (dragover)='onDragOver(row, $event)',
+            (dragleave)='onDragLeave(row)',
+            (drop)='onDrop(row, $event)'
+        )
+            span.sm-chevron(*ngIf='row.kind === "group" || row.kind === "heading"')
+                i.fas.fa-fw([class.fa-chevron-right]='isCollapsed(row)', [class.fa-chevron-down]='!isCollapsed(row)')
+            profile-icon.sm-icon(*ngIf='row.kind === "group" || row.kind === "profile"', [icon]='iconOf(row)', [color]='colorOf(row)')
+            i.fas.fa-fw.fa-terminal.sm-icon(*ngIf='row.kind === "session"')
+            span.sm-label
+                ng-container(*ngFor='let part of row.parts')
+                    mark(*ngIf='part.hit') {{part.text}}
+                    ng-container(*ngIf='!part.hit') {{part.text}}
+            span.small.me-1(*ngIf='row.env', [title]='row.profile?.environment ? "Profile environment" : row.profile?.inventory?.environment ? "Inventory environment" : "Environment inferred from name"') {{row.env | uppercase}}
+            span.sm-detail(*ngIf='row.kind === "profile" && row.detail') {{row.detail}}
+            span.sm-count(*ngIf='row.kind === "group"') {{row.count}}
+            span.sm-led(*ngIf='row.status', [attr.data-status]='row.status', [title]='row.status === "up" ? "Connected" : row.status === "busy" ? "Connecting" : "Disconnected"')
+            .sm-actions(*ngIf='row.kind === "profile"')
+                .sm-action((click)='onRowActivate(row); $event.stopPropagation()', title='Connect')
+                    i.fas.fa-fw.fa-play
+            //- an open session that is not saved yet (a quick connect): saving is one click
+            .sm-actions.sm-unsaved(*ngIf='row.kind === "session" && isUnsavedSession(row)')
+                .sm-action((click)='saveSession(row); $event.stopPropagation()', title='Save this connection')
+                    i.fas.fa-fw.fa-floppy-disk
+
+    .sm-footer(*ngIf='selection.size > 1')
+        span {{selection.size}} selected
+        button.btn.btn-sm.btn-primary.ms-auto((click)='connect(selectedProfiles, "tabs")', title='Connect in tabs') Tabs
+        button.btn.btn-sm.btn-secondary.ms-1((click)='connect(selectedProfiles, "tiled")', title='Connect tiled in one tab') Tiled
+        button.btn.btn-sm.btn-secondary.ms-1((click)='connect(selectedProfiles, "sequential")', title='Connect one after another') One by one
+
+    .grabber((mousedown)='startResize($event)')

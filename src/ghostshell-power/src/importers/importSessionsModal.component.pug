@@ -1,0 +1,61 @@
+.modal-header
+    h4.m-0 Import sessions
+.modal-body
+    select.form-select.mb-2([ngModel]='source', (ngModelChange)='selectSource($event)', [disabled]='busy')
+        option(*ngFor='let s of sources', [ngValue]='s') {{s.name}}
+    .d-flex.align-items-center.mb-2
+        button.btn.btn-secondary.me-2.text-nowrap((click)='choose()', [disabled]='busy', *ngIf='source.kind !== "registry"')
+            i.fas.fa-folder-open.me-1
+            span {{source.kind === 'folder' ? 'Choose folder…' : 'Choose file…'}}
+        button.btn.btn-primary.me-2.text-nowrap((click)='load()', [disabled]='busy || (!location && source.kind !== "registry")')
+            i.fas.fa-search.me-1
+            span Read
+        .small.text-muted.text-truncate(*ngIf='location', [title]='location') {{location}}
+    .small.text-muted.mb-3 {{source.hint}} Passwords are not imported; GhostVault asks for them on first connect.
+
+    .alert.alert-danger.py-2(*ngIf='error') {{error}}
+
+    div(*ngIf='loaded && !error')
+        .d-flex.align-items-center.mb-2
+            span {{rows.length}} sessions found{{skipped.length ? ', ' + skipped.length + ' skipped' : ''}} · {{selectedCount}} selected
+            button.btn.btn-sm.btn-link.ms-auto((click)='selectAll(true)') Select all
+            button.btn.btn-sm.btn-link((click)='selectAll(false)') None
+        .import-preview
+            table.table.table-sm.align-middle.mb-0
+                thead
+                    tr
+                        th
+                        th Name
+                        th Folder
+                        th Type
+                        th Address
+                        th
+                tbody
+                    tr(*ngFor='let row of rows', [class.text-muted]='row.unsupported || row.duplicate')
+                        td
+                            input.form-check-input(type='checkbox', [(ngModel)]='row.selected', [disabled]='!!row.unsupported')
+                        td {{row.session.name}}
+                        td.small {{row.session.folder.join(' / ')}}
+                        td.small {{row.session.type.toUpperCase()}}
+                        td.small.font-monospace {{describe(row.session)}}
+                        td.small
+                            span.badge.bg-warning.text-dark(*ngIf='row.duplicate') already saved
+                            span.badge.bg-secondary(*ngIf='row.unsupported', [title]='row.unsupported') not available
+        details.mt-2(*ngIf='skipped.length')
+            summary.small {{skipped.length}} skipped
+            ul.small.mb-0
+                li(*ngFor='let s of skipped') {{s.name}}: {{s.reason}}
+
+        .row.g-2.align-items-center.mt-3
+            .col-md-6
+                label.small.text-muted Put into folder
+                input.form-control.form-control-sm([(ngModel)]='targetFolder', placeholder='(top level)')
+            .col-md-6.pt-3
+                label.form-check
+                    input.form-check-input(type='checkbox', [(ngModel)]='keepFolders')
+                    span.form-check-label Keep the source's folders
+
+.modal-footer
+    button.btn.btn-secondary((click)='cancel()', [disabled]='busy') Cancel
+    button.btn.btn-primary((click)='import()', [disabled]='busy || !selectedCount')
+        span Import {{selectedCount}}

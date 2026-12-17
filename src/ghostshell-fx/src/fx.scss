@@ -1,0 +1,181 @@
+// GhostFX layers and event-reactive effects (F-203, F-205, F-208, F-211)
+
+.gs-fx-host {
+    position: relative;
+    isolation: isolate;
+
+    > .xterm {
+        z-index: 1;
+    }
+}
+
+// xterm paints the theme background on its viewport; the tab body already provides the
+// same color, so let the ambient scene show through while one is active
+.gs-fx-ambient-on > .xterm .xterm-viewport {
+    background-color: transparent !important;
+}
+
+.gs-fx-ambient {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: var(--gs-fx-ambient-opacity, 0.4);
+}
+
+.gs-fx-post {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+}
+
+.gs-fx-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+
+// CSS fallback when WebGL post-processing is unavailable or disabled
+.gs-fx-css-crt .gs-fx-layer {
+    background:
+        repeating-linear-gradient(to bottom, rgba(0, 0, 0, calc(var(--gs-fx-scan, 0.1) * 1.6)) 0 1px, transparent 1px 3px),
+        radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, var(--gs-fx-vignette, 0.25)) 100%);
+}
+
+// ---------------------------------------------------------------- connect
+.gs-fx-materialize .gs-fx-layer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--gs-accent-1, #00f0ff) 22%, transparent) 48%, var(--gs-accent-1, #00f0ff) 50%, transparent 52%);
+    background-size: 100% 200%;
+    animation: gs-fx-scan-reveal 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    mix-blend-mode: screen;
+}
+
+.gs-fx-materialize > .xterm {
+    animation: gs-fx-materialize 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+// ------------------------------------------------------------- disconnect
+.gs-fx-static .gs-fx-layer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.55'/></svg>");
+    animation: gs-fx-static 0.42s steps(4) forwards;
+    mix-blend-mode: screen;
+}
+
+.gs-fx-disconnected .gs-fx-layer {
+    background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--gs-danger, #ff3b6b) 11%, transparent) 0 8px, transparent 8px 18px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gs-danger, #ff3b6b) 45%, transparent);
+}
+
+// -------------------------------------------------------------------- bell
+.gs-fx-bell .gs-fx-layer {
+    animation: gs-fx-bell 0.45s ease-out;
+}
+
+// ------------------------------------------------------- command finished
+.gs-fx-glitch > .xterm {
+    animation: gs-fx-glitch 0.18s steps(3) 1;
+}
+
+.gs-fx-error-static .gs-fx-layer {
+    box-shadow: inset 3px 0 0 var(--gs-danger, #ff3b6b);
+}
+
+.gs-fx-complete .gs-fx-layer {
+    animation: gs-fx-complete 1.3s ease-out;
+}
+
+// --------------------------------------------------------- production host
+.gs-fx-prod .gs-fx-layer {
+    box-shadow:
+        inset 0 0 0 2px var(--gs-danger, #ff3b6b),
+        inset 0 0 28px color-mix(in srgb, var(--gs-danger, #ff3b6b) 30%, transparent);
+    animation: gs-fx-prod 2.6s ease-in-out infinite;
+
+    &::after {
+        content: 'PROD';
+        position: absolute;
+        top: 6px;
+        right: 10px;
+        padding: 1px 8px;
+        font: 700 10px/16px var(--gs-ui-font, 'Bahnschrift', sans-serif);
+        letter-spacing: 0.2em;
+        color: #fff;
+        background: repeating-linear-gradient(135deg, var(--gs-danger, #ff3b6b) 0 6px, color-mix(in srgb, var(--gs-danger, #ff3b6b) 70%, #000) 6px 12px);
+        clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+        box-shadow: 0 0 12px var(--gs-danger, #ff3b6b);
+    }
+}
+
+// ------------------------------------------------- motion safety (F-211)
+body.gs-reduced-motion,
+body.no-animations,
+body.gs-intensity-focus {
+    .gs-fx-layer,
+    .gs-fx-layer::before,
+    .gs-fx-layer::after,
+    .gs-fx-host > .xterm {
+        animation: none !important;
+    }
+
+    // static equivalents
+    .gs-fx-bell .gs-fx-layer {
+        box-shadow: inset 0 0 0 2px var(--gs-accent-1, #00f0ff);
+    }
+
+    .gs-fx-complete .gs-fx-layer {
+        box-shadow: inset 0 -3px 0 var(--gs-accent-3, #ff2bd6);
+    }
+
+    .gs-fx-static .gs-fx-layer::after,
+    .gs-fx-materialize .gs-fx-layer::before {
+        display: none;
+    }
+}
+
+@keyframes gs-fx-scan-reveal {
+    from { background-position: 0 100%; opacity: 1; }
+    to { background-position: 0 -100%; opacity: 0; }
+}
+
+@keyframes gs-fx-materialize {
+    from { opacity: 0.25; filter: blur(3px) saturate(1.6); }
+    to { opacity: 1; filter: none; }
+}
+
+@keyframes gs-fx-static {
+    0% { opacity: 0.9; }
+    100% { opacity: 0; }
+}
+
+@keyframes gs-fx-bell {
+    0% { box-shadow: inset 0 0 0 2px var(--gs-accent-1, #00f0ff), inset 0 0 26px color-mix(in srgb, var(--gs-accent-1, #00f0ff) 45%, transparent); }
+    100% { box-shadow: inset 0 0 0 0 transparent; }
+}
+
+@keyframes gs-fx-glitch {
+    0% { transform: translate(-2px, 0); filter: hue-rotate(40deg) saturate(1.8); }
+    33% { transform: translate(2px, -1px); filter: hue-rotate(-40deg); }
+    66% { transform: translate(-1px, 1px); filter: none; }
+    100% { transform: none; filter: none; }
+}
+
+@keyframes gs-fx-complete {
+    0% { box-shadow: inset 0 0 0 2px var(--gs-accent-3, #ff2bd6), inset 0 0 40px color-mix(in srgb, var(--gs-accent-3, #ff2bd6) 45%, transparent); }
+    100% { box-shadow: inset 0 0 0 0 transparent; }
+}
+
+// ≤ 0.4 Hz luminance change on production panes
+@keyframes gs-fx-prod {
+    0%, 100% { opacity: 0.75; }
+    50% { opacity: 1; }
+}
